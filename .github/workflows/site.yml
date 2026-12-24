@@ -1,0 +1,72 @@
+name: Update and publish the map
+
+on:
+  schedule:
+    - cron: '40 14 * * *' # 7:40 am in Montana in winter, 8:40 am in summer
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Read the resort's snow report
+        id: report
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python3 scripts/update_status.py
+
+      - name: Save the new status
+        if: steps.report.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/status.json
+          git diff --cached --quiet || { git commit -m "Update open and groomed trails"; git push; }
+
+      - name: Flag trails the map doesn't know
+        if: steps.report.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s new_trails.txt ] && [ "$(gh issue list --state open --search 'in:title "New trails to draw"' --json number --jq length)" = "0" ]; then
+            { echo "The resort's snow report lists trails that aren't on the map:"; echo; sed 's/^/- /' new_trails.txt; } > body.md
+            gh issue create --title "New trails to draw" --body-file body.md
+          fi
+
+      # A new version is only sent to phones when the map itself changes, not for each daily status.
+      - name: Stamp the offline version
+        run: |
+          v=$(find site -type f ! -name status.json -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)
+          sed -i "s/const VERSION = 'dev'/const VERSION = '$v'/" site/sw.js
+          grep "const VERSION = '$v'" site/sw.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Report a failed reading
+        if: steps.report.outcome == 'failure'
+        run: |
+          echo "::error::The snow report could not be read, so the map still shows the last good status."
+          exit 1

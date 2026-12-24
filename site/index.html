@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Whitefish 3D trail map</title>
+<meta name="claude:search" content="An interactive 3D ski trail map of Whitefish Mountain in Montana, with a personal trail checklist. Rotate, tilt and zoom a relief model with lifts in red and trails colored by difficulty. Search or tap for length, drop, type, and whether a trail is open or groomed. Tick off trails you have skied, by date and season, and see them highlighted. Also known as a piste map or ski tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Whitefish"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#2f74bd">
+<style>
+@font-face{font-family:Overpass;font-weight:500;src:url(vendor/overpass-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Overpass;font-weight:700;src:url(vendor/overpass-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Overpass;font-weight:900;src:url(vendor/overpass-latin-900-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;
+--top:light-dark(#2f74bd,#0a1730);--low:light-dark(#dfeaf6,#2c4672);
+--panel:light-dark(#ffffff,#13233f);--ink:light-dark(#10243f,#eef4ff);--soft:light-dark(#4b5f7a,#b3c3dd);--line:light-dark(#c9d6e6,#33496f);
+--green:#16903a;--blue:#0b62c9;--black:#14171c;--lift:#d3202b;--mark:light-dark(#14171c,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:linear-gradient(var(--top),var(--low) 70%);color:var(--ink);font:500 16px/1.4 Overpass,"Trebuchet MS",sans-serif}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+canvas{display:block}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;line-height:1;font-weight:700;will-change:transform;color:#14171c;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+#labels .green{color:#0c6b29}#labels .blue{color:#074a9c}
+#labels .lift{background:var(--lift);color:#fff;text-shadow:none;border-radius:20px;padding:5px 8px 3px;font-size:13px;font-weight:900}
+#labels .on{background:#14171c;color:#fff;text-shadow:none;padding:6px 9px 4px;border-radius:4px;font-size:15px}
+header{position:fixed;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 34px max(16px,env(safe-area-inset-left));background:linear-gradient(var(--top),transparent);pointer-events:none;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+h1{margin:0;font-weight:900;font-size:clamp(26px,4.4vw,42px);line-height:1;color:#fff;text-shadow:0 1px 10px #0a254a88}
+.row{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+button{font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:4px 12px 2px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+.key button[aria-pressed=false]{opacity:.62;text-decoration:line-through}
+svg{flex:none;margin-top:-3px}
+#top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;max-width:100%}
+#find{position:relative;width:260px;pointer-events:auto}
+#q{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 12px 0}
+#q::placeholder{color:var(--soft);opacity:1}#q:focus-visible{outline:3px solid #ffd23e;outline-offset:1px}
+#hits{position:absolute;z-index:3;left:0;right:0;top:48px;margin:0;padding:4px;list-style:none;background:var(--panel);border-radius:6px;box-shadow:0 8px 30px #06183366;max-height:min(312px,44vh);overflow:auto}
+#hits li{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 10px 0;border-radius:4px;cursor:pointer;font-weight:700}
+#hits li[aria-selected=true]{background:light-dark(#dce9f9,#274270)}#hits .none{font-weight:500;color:var(--soft);cursor:default}
+#hits svg{width:20px;height:16px}
+#kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:2px 6px 0 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:15px}
+#type{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:0;min-height:40px;cursor:pointer}
+#type:focus-visible{outline:3px solid #ffd23e}
+#views{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+#zoom{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:column}
+#zoom button{width:44px;padding:0;justify-content:center;font-size:24px}
+#card{position:fixed;z-index:2;right:16px;top:14px;width:min(320px,calc(100vw - 32px));background:var(--panel);border-radius:8px;padding:16px 16px 14px;box-shadow:0 8px 30px #06183355}
+#card[hidden]{display:none}
+#card h2{margin:0 44px 4px 0;font-size:22px;line-height:1.1;font-weight:900}
+#card p{margin:4px 0 0;color:var(--soft);font-size:15px}
+#card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:12px 0 0}#card dt{font-size:13px;color:var(--soft)}#card dd{margin:0;font-weight:900;font-size:19px;line-height:1.15}#card dd small{font-weight:500;font-size:14px}
+#card svg{display:block;width:100%;height:64px;margin:12px 0 0;overflow:visible}#card .small{font-size:13px}
+#card button{position:absolute;right:8px;top:8px;width:44px;padding:0;justify-content:center;border:0;font-size:22px}
+#dock{position:fixed;left:16px;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#note{margin:0;font-size:13px;background:var(--panel);border-radius:6px;padding:2px 4px 0 10px;display:flex;align-items:center;gap:4px}#note a{color:inherit}#note button{min-height:36px;border:0;background:none;font-size:13px;padding:2px 8px 0;text-decoration:underline}
+#mine{background:#ffc928;border-color:#ffc928;color:#14171c}
+#mine b{font-weight:900}
+.sheet{position:fixed;z-index:5;right:0;top:0;bottom:0;width:min(400px,100%);overflow:auto;overscroll-behavior:contain;background:var(--panel);box-shadow:0 0 40px #06183366;padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:max(18px,env(safe-area-inset-right))}
+.sheet[hidden]{display:none}.head{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+.sheet h2{margin:0;font-weight:900;font-size:26px;line-height:1}.x{border:0;width:44px;padding:0;justify-content:center;font-size:24px}.sheet h3{margin:20px 0 4px;font-size:18px;font-weight:900}.sheet p{margin:0 0 8px;font-size:15px}.sheet a{color:inherit}
+#tally b{font-weight:900;font-size:34px;line-height:1}#tally span{margin-left:8px;color:var(--soft)}#tally i{display:block;height:10px;border-radius:5px;background:var(--line);margin:4px 0 14px;overflow:hidden}#tally u{display:block;height:100%;background:#ffc928;border-radius:5px}
+.sheet select{flex:1;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 8px}
+#rows h3{font-size:15px;margin:18px 0 0;padding-bottom:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}#rows h3 span{color:var(--soft);font-weight:500;flex:none}
+.run{display:flex;align-items:center;border-bottom:1px solid var(--line)}.run label{flex:none;display:grid;place-items:center;width:44px;height:48px;margin-left:-10px;cursor:pointer}.run input{width:24px;height:24px;margin:0;accent-color:#d99a00}
+.run button{flex:1;border:0;background:none;padding:2px 0 0;min-height:48px;text-align:left;font-size:16px}.run button svg{width:20px}.run small{margin-left:auto;font-weight:500;font-size:13px;color:var(--soft);white-space:nowrap;padding-left:8px}
+.sheet details{margin-top:22px}.sheet summary{font-weight:700;cursor:pointer;padding:8px 0}textarea{width:100%;margin:12px 0 8px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px}
+#toast{position:fixed;z-index:6;left:50%;top:calc(130px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100vw - 32px));background:#14171c;color:#fff;border-radius:6px;padding:12px 16px 10px}#toast[hidden]{display:none}
+#labels .me{width:22px;height:22px;border-radius:50%;background:#1677ff;border:4px solid #fff;box-shadow:0 0 0 2px #1677ff,0 2px 10px #0008}
+#here[hidden]{display:none}#here[aria-pressed=true]{background:#1677ff;color:#fff}
+#card #tick{position:static;width:auto;padding:4px 14px 2px;margin-top:10px;font-size:15px;background:#ffc928;color:#14171c;border-radius:6px}#card #tick.did{background:none;color:var(--ink);border:1px solid var(--line)}
+#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;font-size:18px;color:#fff;pointer-events:none}
+#wait[hidden]{display:none}
+@media(min-width:641px) and (max-width:860px){#card{top:126px}}
+@media(max-width:640px){header{padding:calc(10px + env(safe-area-inset-top)) 12px 26px;gap:8px}.row{gap:5px}button{font-size:14px;padding:4px 9px 2px;gap:6px}#views{left:12px;right:64px;bottom:calc(12px + env(safe-area-inset-bottom))}#zoom{right:12px}#dock{left:12px;bottom:calc(64px + env(safe-area-inset-bottom))}#card dl{grid-template-columns:repeat(4,auto);gap:4px 10px;margin-top:8px}#card dd{font-size:15px}#card dd small{font-size:13px}#card svg{height:36px;margin-top:8px}#card h2{font-size:20px}#type{width:112px}#kind{padding-left:9px;font-size:14px;gap:4px}
+#card{padding:12px 14px;top:auto;max-height:42vh;overflow:auto;bottom:112px;right:12px;left:12px;width:auto}body:has(#card:not([hidden])) #dock{display:none}#top{width:100%;gap:8px;flex-wrap:nowrap}h1{flex:none;font-size:20px;max-width:104px;line-height:1.05}#find{flex:1;width:auto}#views button{padding:4px 7px 2px}#views{flex-wrap:nowrap;right:12px;gap:4px}#views button{flex:auto;justify-content:center}#zoom{bottom:calc(64px + env(safe-area-inset-bottom))}.key button,#kind{min-height:40px}#card{bottom:calc(64px + env(safe-area-inset-bottom))}body:has(#card:not([hidden])) #zoom{display:none}}
+@media(max-width:380px){#kind{font-size:0;padding-left:6px}}
+@media(max-height:480px){.key button{font-size:0;gap:0;padding:0 13px}#dock{flex-direction:row-reverse}#mine{min-height:40px}header{padding-top:8px}#zoom{flex-direction:row}#card{top:10px;bottom:auto;max-height:calc(100vh - 20px);overflow:auto}}
+</style></head><body>
+<div id="stage" role="img" aria-label="3D model of Whitefish Mountain with ski trails and lifts"></div>
+<div id="labels" aria-hidden="true"></div>
+<div id="wait">Loading the mountain…</div>
+<header><div id="top"><h1>Whitefish Mountain</h1>
+<div id="find"><input id="q" type="search" placeholder="Find a trail or lift" aria-label="Find a trail or lift" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul id="hits" role="listbox" aria-label="Matches" hidden></ul></div></div>
+<div class="row key" id="key" role="group" aria-label="Show or hide">
+<button id="k-green" aria-pressed="true"><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="var(--green)"/></svg>Easiest</button>
+<button id="k-blue" aria-pressed="true"><svg width="16" height="16"><path d="M1 1h14v14H1z" fill="var(--blue)"/></svg>Intermediate</button>
+<button id="k-black" aria-pressed="true"><svg width="16" height="16"><path d="M8 0l8 8-8 8-8-8z" fill="var(--mark)"/></svg>Advanced</button>
+<button id="k-double-black" aria-pressed="true"><svg width="28" height="16"><path d="M8 0l8 8-8 8-8-8zM20 0l8 8-8 8-8-8z" fill="var(--mark)" stroke="var(--panel)"/></svg>Expert</button>
+<button id="k-lift" aria-pressed="true"><svg width="18" height="16"><path d="M1 13L17 3" stroke="var(--lift)" stroke-width="4" stroke-linecap="round"/></svg>Lifts</button>
+<label id="kind">Show <select id="type"><option value="">All trails</option></select></label>
+</div></header>
+<section id="card" hidden aria-live="polite"><h2></h2><div></div><button id="shut" aria-label="Close">×</button></section>
+<div id="dock"><p id="note">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, USGS <button id="about-open">About</button></p>
+<button id="mine"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8l5 5L16 3" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>My trails <b id="count"></b></button></div>
+<section class="sheet" id="list" hidden aria-label="My trails"><div class="head"><h2>My trails</h2><button class="x" aria-label="Close">×</button></div>
+<div id="tally"><b></b><span></span><i><u></u></i></div>
+<div class="row"><select id="season" aria-label="Season"></select><select id="which" aria-label="Which trails"><option value="">All trails</option><option value="todo">Still to do</option><option value="done">Done</option></select></div>
+<div id="rows"></div>
+<details><summary>Back up or move my list</summary><p>Your list is saved only on this device, in this browser. Copy it somewhere safe, or paste it into the map on another device.</p><div class="row"><button id="copy">Copy my list</button></div><textarea id="paste" rows="3" aria-label="Paste a copied list" placeholder="Paste a copied list here"></textarea><div class="row"><button id="restore">Add to my list</button></div><p id="said" role="status"></p></details></section>
+<section class="sheet" id="about" hidden aria-label="About this map"><div class="head"><h2>About this map</h2><button class="x" aria-label="Close">×</button></div>
+<p id="fresh"></p><div id="install" hidden><h3>Add it to your phone</h3><p><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open the browser menu, then tap Install app or Add to Home screen.</p><p>Open it once with a signal, and after that it works without one. On an iPhone, start your list in the installed app, because it doesn't share a list with Safari.</p></div>
+<h3>What to trust</h3><p>This is an unofficial map made by a fan, not by the resort. Don't navigate by it, and always follow resort signs and closures.</p><p>Heights are drawn 1.4 times real. Lengths and elevations are measured from map data. Dashed trails are placed by eye from the resort's map. Thin lines aren't on the resort's run list.</p>
+<h3>Sources</h3><p>Trails, lifts and most tree runs: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Elevation: USGS. Difficulty, open and groomed trails: <a href="https://skiwhitefish.com/snowreport/">resort snow report</a>.</p>
+<h3>Privacy</h3><p>Your trail list and location stay on your device.</p></section>
+<div id="toast" role="status" hidden></div>
+<div class="row" id="views" role="group" aria-label="Go to a view">
+<button id="v-front">Front side</button><button id="v-hell">Hellroaring</button><button id="v-north">North side</button><button id="v-top">Above</button></div>
+<div class="row" id="zoom"><button id="here" aria-label="Show my location" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 22 22" style="margin:0"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="11" cy="11" r="2.4" fill="currentColor"/><path d="M11 0v5M11 17v5M0 11h5M17 11h5" stroke="currentColor" stroke-width="2.4"/></svg></button><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button></div>
+<script src="data.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/LineSegmentsGeometry.js"></script>
+<script src="vendor/LineMaterial.js"></script>
+<script src="vendor/LineSegments2.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),wait=$('wait'),stage=$('stage');
+const start=()=>{
+const {nx,ny,cell,base,trails,lifts}=MAP,EX=1.4,W=(nx-1)*cell,D=(ny-1)*cell,cx=W/2,cz=D/2;
+const raw=Uint8Array.from(atob(MAP.h),c=>c.charCodeAt(0)),H=new Uint16Array(raw.buffer);
+const hy=(i,j)=>H[j*nx+i]*.05*EX;
+// height of the drawn surface, using the same two triangles per cell as the mesh
+const ground=(x,z)=>{const a=Math.min(Math.max(x/cell,0),nx-1.001),b=Math.min(Math.max(z/cell,0),ny-1.001),i=a|0,j=b|0,u=a-i,v=b-j,p=hy(i,j),q=hy(i+1,j),r=hy(i,j+1),s=hy(i+1,j+1);
+ return u+v<=1?p+(q-p)*u+(r-p)*v:s+(r-s)*(1-u)+(q-s)*(1-v)};
+const gl=new THREE.WebGLRenderer({antialias:true,alpha:true,logarithmicDepthBuffer:false});
+gl.setPixelRatio(Math.min(devicePixelRatio,2));stage.append(gl.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,40,24000);
+const world=new THREE.Group();world.position.set(-cx,0,-cz);scene.add(world);
+
+// terrain
+const pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),idx=new Uint32Array((nx-1)*(ny-1)*6);
+for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){pos.set([i*cell,hy(i,j),j*cell],k*3);uv.set([i/(nx-1),1-j/(ny-1)],k*2)}
+for(let j=0,k=0;j<ny-1;j++)for(let i=0;i<nx-1;i++,k+=6){const a=j*nx+i;idx.set([a,a+nx,a+1,a+1,a+nx,a+nx+1],k)}
+const land=new THREE.BufferGeometry();land.setAttribute('position',new THREE.BufferAttribute(pos,3));land.setAttribute('uv',new THREE.BufferAttribute(uv,2));land.setIndex(new THREE.BufferAttribute(idx,1));
+const skin=new THREE.MeshBasicMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2});
+skin.map=new THREE.TextureLoader().load(MAP.relief,()=>{wait.hidden=true;draw()});skin.map.anisotropy=gl.capabilities.getMaxAnisotropy();
+world.add(new THREE.Mesh(land,skin));
+// cut sides of the block
+const side=[],col=[],foot=-160,edge=(i,j,i2,j2,t)=>{const a=[i*cell,hy(i,j),j*cell],b=[i2*cell,hy(i2,j2),j2*cell],c=[a[0],foot,a[2]],d=[b[0],foot,b[2]];side.push(...a,...c,...b,...b,...c,...d);for(const y of[1,0,1,1,0,0])col.push(t*(.22+.12*y),t*(.36+.2*y),t*(.46+.26*y))};
+for(let i=0;i<nx-1;i++){edge(i,ny-1,i+1,ny-1,1);edge(i,0,i+1,0,.8)}for(let j=0;j<ny-1;j++){edge(0,j,0,j+1,.88);edge(nx-1,j,nx-1,j+1,.88)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(side,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+const sideM=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});world.add(new THREE.Mesh(sg,sideM));
+
+// trails and lifts
+let sel=null;const mats=[],groups={},COL={green:0x16903a,blue:0x0b62c9,black:0x14171c,'double-black':0x14171c,lift:0xd3202b};
+const lineMat=(color,width,dash)=>{const m=new THREE.LineMaterial({color,linewidth:width,depthWrite:false,transparent:true});if(dash){m.defines.USE_DASH='';m.dashSize=34;m.gapSize=22;m.dashScale=1}m.base=width;mats.push(m);return m};
+const lift3=(l,up)=>l.map(([x,z])=>[x,ground(x,z)+up,z]);
+const segs=ls=>{const o=[];for(const l of ls)for(let i=1;i<l.length;i++)o.push(...l[i-1],...l[i]);return o};
+const add=(g,ls,mat,order)=>{if(!ls.length)return;const q=new THREE.LineSegmentsGeometry();q.setPositions(segs(ls));const m=new THREE.LineSegments2(q,mat);m.computeLineDistances();m.renderOrder=order;m.frustumCulled=false;g.add(m);return m};
+const items=[];
+for(const k in COL){groups[k]=new THREE.Group();world.add(groups[k])}
+trails.forEach(t=>{t.p=t.l.map(l=>lift3(l,7));t.kind=t.d;items.push(t)});
+const TYPES={groomed:'Groomed',trees:'Trees',moguls:'Moguls',ungroomed:'Ungroomed','terrain park':'Terrain park'};let type='',status=null;
+const live=t=>status?.trails?.[t.n],typeOf=t=>live(t)?.groomed&&t.t!=='terrain park'?'groomed':t.t;
+const fits=t=>t.kind==='lift'||!type||(type==='open'?live(t)?.open===true:type==='done'?doneIn(t.n):type==='todo'?!!t.c&&!doneIn(t.n):typeOf(t)===type),shown=t=>groups[t.kind].visible&&fits(t);
+// ticks: {trail name: ["2026-12-24", ...]}, kept on this device
+const KEY='whitefish-trails-done';let done={};try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in d)if(Array.isArray(d[k]))done[k]=d[k].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x))}catch{}
+const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const seasonOf=x=>{const y=+x.slice(0,4);return +x.slice(5,7)>=8?y:y-1},NOW=seasonOf(day());let season=NOW;
+const datesIn=n=>(done[n]||[]).filter(x=>season==='all'||seasonOf(x)===season),doneIn=n=>datesIn(n).length>0;
+const nice=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const DS=['green','blue','black','double-black'],M={case:{},main:{},dash:{},thin:{},core:lineMat(0xffffff,1.2),done:lineMat(0xffb300,14)};
+for(const d of DS){const w=d==='double-black'?5:3.4;M.case[d]=lineMat(0xffffff,w+2.2);M.main[d]=lineMat(COL[d],w);M.dash[d]=lineMat(COL[d],w,1);M.thin[d]=lineMat(COL[d],1.8)}
+const lay=()=>{for(const d of DS){const g=groups[d],of=f=>trails.filter(t=>t.d===d&&fits(t)&&f(t)).flatMap(t=>t.p),solid=of(t=>!t.x&&!t.a);
+ while(g.children.length){g.children[0].geometry.dispose();g.remove(g.children[0])}
+ add(g,of(t=>t.c&&doneIn(t.n)),M.done,.5);add(g,solid,M.case[d],1);add(g,solid,M.main[d],2);if(d==='double-black')add(g,solid,M.core,3);add(g,of(t=>t.a),M.dash[d],2);add(g,of(t=>t.x),M.thin[d],2)}};
+lay();
+const menu=()=>{const list=trails.filter(t=>t.c),n=f=>list.filter(f).length,opts=[['','All trails'],...(status?[['open',`Open (${n(t=>live(t)?.open===true)})`]]:[]),['done',`Done (${n(t=>doneIn(t.n))})`],['todo',`Still to do (${n(t=>!doneIn(t.n))})`],...Object.keys(TYPES).map(k=>[k,`${TYPES[k]} (${n(t=>typeOf(t)===k)})`])];
+ $('type').replaceChildren(...opts.map(([v,x])=>new Option(x,v)));$('type').value=type};
+menu();
+$('type').onchange=e=>{type=e.target.value;lay();if(sel&&!shown(sel))choose(null);draw()};
+lifts.forEach(t=>{const g=lift3(t.l,0),n=g.length-1,up=g.map(()=>16);t.p=[g.map(([x,y,z],i)=>[x,y+(i===0||i===n?9:22),z])];t.kind='lift';items.push(t)});
+add(groups.lift,lifts.flatMap(t=>t.p),lineMat(0xffffff,5),4);add(groups.lift,lifts.flatMap(t=>t.p),lineMat(COL.lift,3),5);
+const glow=lineMat(0xff4fd8,10),pick=new THREE.Group();world.add(pick);
+
+// labels
+const box=$('labels');
+items.forEach(t=>{const line=t.p.reduce((a,b)=>b.length>a.length?b:a),q=line[t.kind==='lift'?Math.floor(line.length*.42):line.length>>1];
+ t.at=new THREE.Vector3(q[0]-cx,q[1],q[2]-cz);t.size=t.p.reduce((a,b)=>a+b.length,0);
+ if(!t.n)return;t.el=document.createElement('span');t.el.textContent=t.kind==='lift'?(t.no||t.n):t.n;t.el.className=t.kind;t.el.hidden=true;box.append(t.el)});
+const ranked=items.filter(t=>t.el).sort((a,b)=>!!b.no-!!a.no||(a.kind==='lift')-(b.kind==='lift')||(a.x||0)-(b.x||0)||b.size-a.size);
+const v=new THREE.Vector3();let vw=1,vh=1;
+const seen=p=>{const o=cam.position;for(let i=1;i<46;i++){const f=i/46,x=p.x+(o.x-p.x)*f,y=p.y+(o.y-p.y)*f,z=p.z+(o.z-p.z)*f;if(y>1700*EX)return true;if(Math.abs(x)<cx&&Math.abs(z)<cz&&i>1&&ground(x+cx,z+cz)>y+4)return false}return true};
+const project=p=>{v.copy(p).project(cam);return v.z<1?[(v.x+1)/2*vw,(1-v.y)/2*vh]:null};
+const label=()=>{const used=[...document.querySelectorAll('header h1,#key button,#kind,#find,#views button,#zoom button,#card:not([hidden]),#note,#mine')].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]});
+ const far=cam.position.distanceTo(ctl.target),most=far>5200?26:far>3000?48:200;let n=0;
+ for(const t of sel&&sel.el?[sel,...ranked.filter(t=>t!==sel)]:ranked){let ok=false;t.el.classList.toggle('on',t===sel);
+  if(shown(t)&&(n<most||t===sel)){const s=project(t.at);if(s&&s[0]>0&&s[0]<vw&&s[1]>0&&s[1]<vh){const w=t.el.textContent.length*(t===sel?8.6:7.2)+(t.kind==='lift'||t===sel?20:4),h=t===sel?28:20,x=s[0]-w/2,y=s[1]-h-(t.kind==='lift'?0:3),r=[x-3,y-2,x+w+3,y+h+2];
+   if((t===sel||r[0]>0&&r[2]<vw)&&!used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])&&(t===sel||seen(t.at))){ok=true;n++;used.push(r);t.el.style.transform=`translate(${s[0]}px,${y+h/2}px) translate(-50%,-50%)`}}}
+  t.el.hidden=!ok;t.el.style.display=ok?'':'none'}
+ const m=spot&&project(spot);me.style.display=m?'':'none';if(m)me.style.transform=`translate(${m[0]}px,${m[1]}px) translate(-50%,-50%)`};
+
+// camera
+const ctl=new THREE.OrbitControls(cam,gl.domElement);ctl.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;ctl.dampingFactor=.12;ctl.minDistance=260;ctl.maxDistance=11000;ctl.maxPolarAngle=1.5;ctl.screenSpacePanning=false;ctl.zoomSpeed=.9;
+let asked=0,fly=null;
+const draw=()=>{if(!asked)asked=requestAnimationFrame(frame)};
+const frame=now=>{asked=0;if(fly){fly.t0??=now;const f=Math.min(1,(now-fly.t0)/fly.ms),e=f<.5?4*f**3:1-((2-2*f)**3)/2;ctl.target.lerpVectors(fly.a,fly.b,e);const s=new THREE.Spherical(fly.p.radius+(fly.q.radius-fly.p.radius)*e,fly.p.phi+(fly.q.phi-fly.p.phi)*e,fly.p.theta+fly.turn*e);cam.position.setFromSpherical(s).add(ctl.target);if(f===1)fly=null;draw()}
+ const T=ctl.target;T.x=Math.min(Math.max(T.x,-cx),cx);T.z=Math.min(Math.max(T.z,-cz),cz);T.y=Math.min(Math.max(T.y,0),1200*EX);
+ ctl.update();
+ if(Math.abs(cam.position.x)<cx&&Math.abs(cam.position.z)<cz){const g=ground(cam.position.x+cx,cam.position.z+cz)+60;if(cam.position.y<g)cam.position.y=g}
+ cam.lookAt(T);cam.updateMatrixWorld();
+ const dist=cam.position.distanceTo(T),k=Math.min(1.5,Math.max(.55,3600/dist))*(vw<640?.85:1);for(const m of mats)m.linewidth=m.base*k;
+ gl.render(scene,cam);label()};
+ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});
+const go=(x,z,r,phi,theta,ms=900)=>{const b=new THREE.Vector3(x-cx,ground(x,z),z-cz),q=new THREE.Spherical(r*Math.max(1,1.02/cam.aspect),phi,theta);
+ if(!ms||!ctl.enableDamping){fly=null;ctl.target.copy(b);cam.position.setFromSpherical(q).add(b);return draw()}
+ const p=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));let turn=(q.theta-p.theta)%(2*Math.PI);if(turn>Math.PI)turn-=2*Math.PI;if(turn<-Math.PI)turn+=2*Math.PI;fly={a:ctl.target.clone(),b,p,q,turn,ms};draw()};
+const VIEWS={front:[2800,3900,5000,.98,.08],hell:[2350,2850,2900,.9,-1.75],north:[3700,2000,3900,.98,2.85],top:[2850,3150,6900,.02,0]};
+for(const k in VIEWS)$('v-'+k).onclick=()=>go(...VIEWS[k]);
+const zoom=f=>{const p=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),q=p.clone();q.radius=Math.min(11000,Math.max(260,p.radius*f));if(!ctl.enableDamping){cam.position.setFromSpherical(q).add(ctl.target);return draw()}fly={a:ctl.target.clone(),b:ctl.target.clone(),p,q,turn:0,ms:260};draw()};
+$('z-in').onclick=()=>zoom(.68);$('z-out').onclick=()=>zoom(1.47);
+for(const k in groups)$('k-'+k).onclick=e=>{const on=groups[k].visible=!groups[k].visible;e.currentTarget.setAttribute('aria-pressed',on);if(sel&&sel.kind===k&&!on)choose(null);draw()};
+
+// choose a trail or lift
+const LEVEL={green:'Easiest',blue:'Intermediate',black:'Advanced','double-black':'Expert only'};
+const RIDE={1:[2084,8],2:[1110,5],3:[434,6],4:[2260,7],5:[805,6],6:[281,6],7:[1216,7],8:[1081,7],9:[269,6],10:[461,4],11:[997,9],T1:[567,4],T2:[407,3],'Big Easy Carpet':[35,3],'2 Easy Carpet':[35,3]}; // vertical ft and minutes, from skiwhitefish.com/mountain-stats
+const LK={chair_lift:'Chairlift','t-bar':'T-bar',magic_carpet:'Moving carpet'};
+const choose=t=>{sel=t;while(pick.children.length){const m=pick.children[0];m.geometry.dispose();pick.remove(m)}
+ const c=$('card');c.hidden=!t;if(t){add(pick,t.p,glow,1);pick.children[0].renderOrder=1.5;c.querySelector('h2').textContent=t.n?(t.kind==='lift'&&/^\d/.test(t.no)?`Chair ${t.no}, ${t.n}`:t.n):'Unnamed connector';
+  const ft=n=>(t.a?Math.round(n/50)*50:n).toLocaleString('en-US')+' ft',about=t.a?'about ':'',el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e},out=[],st=[];
+  if(t.kind==='lift'){const f=RIDE[t.no||t.n];out.push(el('p',LK[t.k]));if(f){st.push(['Vertical',ft(f[0])],['Ride time',f[1]+' min'])}if(t.n.startsWith('Elk'))out.push(el('p','Private lift for homeowners.'));else st.push(['Length',ft(t.len)])}
+  else{out.push(el('p',LEVEL[t.d]+(TYPES[typeOf(t)]?', '+TYPES[typeOf(t)].toLowerCase():'')));if(t.len)st.push(['Length',about+ft(t.len),t.len>=2640?(t.len/5280).toFixed(1)+' miles':'']);if(t.top)st.push(['Drop',about+ft(t.top-t.bot)],['Top',about+ft(t.top)],['Bottom',about+ft(t.bot)])}
+  if(st.length){const dl=el('dl','');for(const[k,x,y]of st){const d=el('div','');const dd=el('dd',x);if(y){dd.append(document.createElement('br'),el('small',y))}d.append(el('dt',k),dd);dl.append(d)}out.push(dl)}
+  if(t.kind!=='lift'&&t.p.length===1&&!t.r){let q=t.p[0].map(a=>a[1]);if(q[0]<q[q.length-1])q=q.slice().reverse();const lo=Math.min(...q),hi=Math.max(...q),X=i=>(i/(q.length-1)*100).toFixed(1),Y=y=>(4+(hi-y)/(hi-lo||1)*56).toFixed(1),ns='http://www.w3.org/2000/svg',v=document.createElementNS(ns,'svg');v.setAttribute('viewBox','0 0 100 64');v.setAttribute('preserveAspectRatio','none');v.setAttribute('role','img');v.setAttribute('aria-label','Slope from top to bottom');
+   const line=q.map((y,i)=>X(i)+' '+Y(y)).join('L');for(const[d,f,o]of[['M0 64L'+line+'L100 64z',1,.16],['M'+line,0,1]]){const h=document.createElementNS(ns,'path');h.setAttribute('d',d);const c=t.d.includes('black')?'var(--mark)':`var(--${t.d})`;h.setAttribute('fill',f?c:'none');h.setAttribute('opacity',o);if(!f){h.setAttribute('stroke',c);h.setAttribute('stroke-width',3);h.setAttribute('vector-effect','non-scaling-stroke')}v.append(h)}out.push(v,el('p','Profile from top to bottom','small'))}
+  const why=[];if(t.c)why.push(t.c==='Terrain Parks'?'Terrain park.':'Listed under '+t.c.replace(' - ',', ')+'.');
+  const s1=t.kind==='lift'?liftOpen(t):live(t)?.open;if(typeof s1==='boolean')out.splice(1,0,el('p',(s1?'Open':'Closed')+(live(t)?.groomed?' and groomed':'')+', '+asOf()));
+  if(t.c){const ds=datesIn(t.n),today=ds.includes(day()),b=el('button',today?'Undo today’s tick':ds.length?'Done again today':'Mark as done');b.id='tick';if(today)b.className='did';b.onclick=()=>tick(t.n,!today);const at=out.findIndex(e=>e.tagName==='DL');if(ds.length)out.splice(at<0?out.length:at,0,el('p','Done '+(ds.length>1?ds.length+' times, last ':'')+nice(ds[ds.length-1])));const at2=out.findIndex(e=>e.tagName==='DL');out.splice(at2<0?out.length:at2,0,b)}
+  if(t.a)why.push('Placed by eye from the resort’s trail map, so the numbers are estimates.');if(t.x)why.push('Not on the resort’s run list.');if(t.r)why.push('Mapped as an area, so it has no length.');if(t.p.length>1&&t.kind!=='lift')why.push('Length adds up '+t.p.length+' mapped sections.');if(t.n==='Hell Fire')why.push('The resort lists it as 2.52 miles.');
+  out.push(...why.map(x=>el('p',x,'small')));
+  c.querySelector('div').replaceChildren(...out)}draw()};
+// checklist
+const asOf=()=>status?'as of '+new Date(status.checked).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const liftOpen=t=>{if(!status)return;for(const k in status.lifts){const m=k.match(/^Chair (\d+) /);if(m?m[1]===t.no:t.n&&k.startsWith(t.n))return status.lifts[k]}};
+const LIST=[...trails.filter(t=>t.c).map(t=>({n:t.n,d:t.d,c:t.c,t})),{n:'Easy Out',d:'green',c:'Chair 1 - Big Mountain Express'}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));return true}catch{say('This browser won’t save your list. Check that private browsing is off.');return false}};
+let hush=0;const say=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,4500)};
+const fresh=()=>{lay();menu();count();if(!$('list').hidden)rows();if(sel)shown(sel)?choose(sel):choose(null);draw()};
+const tick=(n,on)=>{const t=day();if(on){done[n]=[...new Set([...(done[n]||[]),t])].sort();if(season!=='all'&&season!==NOW){season=NOW;$('season').value=NOW}navigator.storage?.persist?.().catch(()=>{})}else{done[n]=(done[n]||[]).filter(x=>x!==t);if(!done[n].length)delete done[n]}save();const keep=sel;fresh();if(keep&&!sel)say(n+(on?' is done.':' is back on your list.'))};
+const untick=n=>{const ds=datesIn(n);done[n]=done[n].filter(x=>!ds.includes(x));if(!done[n].length)delete done[n];save();fresh()};
+const count=()=>{$('count').textContent=`${LIST.filter(x=>doneIn(x.n)).length} of ${LIST.length}`};
+const rows=()=>{const c=LIST.filter(x=>doneIn(x.n)).length,w=$('which').value,box=$('rows'),by=new Map();
+ document.querySelector('#tally b').textContent=c;document.querySelector('#tally span').textContent=`of ${LIST.length} trails done`;document.querySelector('#tally u').style.width=c/LIST.length*100+'%';
+ const num=c=>+(c.match(/^Chair (\d+)/)||[0,c==='Terrain Parks'?99:50])[1];
+ for(const x of [...LIST].sort((a,b)=>num(a.c)-num(b.c)||a.n.localeCompare(b.n,'en',{numeric:true}))){if(!by.has(x.c))by.set(x.c,[]);by.get(x.c).push(x)}
+ const out=[];for(const[c,xs]of by){const vis=xs.filter(x=>!w||(w==='done')===doneIn(x.n));if(!vis.length)continue;const h=document.createElement('h3'),n=document.createElement('span');h.textContent=c.replace(' - ',', ');n.textContent=`${xs.filter(x=>doneIn(x.n)).length} of ${xs.length}`;h.append(n);out.push(h);
+  for(const x of vis){const r=document.createElement('div');r.className='run';const l=document.createElement('label'),i=document.createElement('input'),b=document.createElement('button'),s=document.createElement('small'),ds=datesIn(x.n),lv=status?.trails?.[x.n];i.type='checkbox';i.checked=ds.length>0;i.setAttribute('aria-label',x.n+' done');i.dataset.n=x.n;i.onchange=()=>{i.checked?tick(x.n,true):untick(x.n);[...document.querySelectorAll('.run input')].find(e=>e.dataset.n===x.n)?.focus({preventScroll:true})};l.append(i);
+   b.innerHTML=`<svg viewBox="0 0 20 16" height="16">${ICON[x.d]}</svg>`;b.append(x.n);s.textContent=ds.length?(ds.length>1?ds.length+'×, ':'')+nice(ds[ds.length-1]).replace(/, \d+$/,season==='all'?'$&':''):x.t?(lv&&lv.open===false?'Closed':''):'Not on map';b.append(s);if(x.t)b.onclick=()=>{sheet(null);open(x.t)};else b.disabled=true;r.append(l,b);out.push(r)}}
+ if(!out.length){const p=document.createElement('p');p.textContent=w==='done'?'Nothing ticked yet. Tick a trail here, or tap it on the map and choose Mark as done.':'You’ve done every trail. Nice work.';p.style.marginTop='18px';out.push(p)}box.replaceChildren(...out)};
+const seasons=()=>{const ys=new Set([NOW]);for(const k in done)done[k].forEach(x=>ys.add(seasonOf(x)));$('season').replaceChildren(...[...ys].sort((a,b)=>b-a).map(y=>new Option(`Season ${y}–${String(y+1).slice(2)}`,y)),new Option('All seasons','all'));$('season').value=season};
+$('season').onchange=e=>{season=e.target.value==='all'?'all':+e.target.value;fresh()};$('which').onchange=rows;
+let back=null;const sheet=id=>{for(const k of['list','about'])$(k).hidden=k!==id;if(id){back=document.activeElement;choose(null);$(id).querySelector('.x').focus({preventScroll:true});if(id==='list'){seasons();rows()}}else back?.focus({preventScroll:true})};
+$('mine').onclick=()=>sheet('list');$('about-open').onclick=()=>sheet('about');for(const b of document.querySelectorAll('.sheet .x'))b.onclick=()=>sheet(null);
+$('copy').onclick=async()=>{const x=JSON.stringify(done);try{await navigator.clipboard.writeText(x);$('said').textContent='Copied.'}catch{$('paste').value=x;$('paste').select();$('said').textContent='Copy the text in the box.'}};
+$('restore').onclick=()=>{try{const d=JSON.parse($('paste').value),names=new Set(LIST.map(x=>x.n));let n=0;for(const k in d){if(!names.has(k)||!Array.isArray(d[k]))continue;const ok=d[k].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&!isNaN(new Date(x)));if(ok.length){done[k]=[...new Set([...(done[k]||[]),...ok])].sort();n++}}if(!n)throw 0;save();seasons();fresh();$('paste').value='';$('said').textContent=`Added ${n} trail${n>1?'s':''} to your list.`}catch{$('said').textContent='That doesn’t look like a copied list. Paste the whole text and try again.'}};
+addEventListener('storage',e=>{if(e.key===KEY){try{done=JSON.parse(e.newValue||'{}')}catch{}fresh()}});
+
+// today's open and groomed trails
+const news=()=>{const old=status&&Date.now()-new Date(status.checked)>36*36e5;$('fresh').textContent=status?`Open and groomed trails come from the resort’s snow report, ${asOf()}.${old?' That’s more than a day old, so it may be out of date.':''}`:'Open and groomed trails couldn’t be loaded. They’ll appear when you have a signal.'};
+const check=()=>fetch('status.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d?.trails&&d.checked!==status?.checked){status=d;fresh()}news()}).catch(news);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+
+// location
+const framed=(()=>{try{return self!==top}catch{return true}})(),me=document.createElement('span');me.className='me';me.style.display='none';box.append(me);let watch=null,spot=null,flew=false;
+const place=(lon,lat)=>{const u=(lon+114.35)*100,v=(lat-48.5)*100,q=[1,u,v,u*u,u*v,v*v],f=c=>c.reduce((a,k,i)=>a+k*q[i],0);return[f([2551.9642,738.6227,-38.5270,-0.0004,-0.1455,-0.0030]),f([2932.8466,-25.6043,-1111.4116,-0.0484,0.0011,-0.0008])]};
+const lost=m=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;spot=null;$('here').setAttribute('aria-pressed',false);draw();if(m)say(m)};
+$('here').hidden=framed||!navigator.geolocation;
+$('here').onclick=()=>{if(watch!==null)return lost();flew=false;$('here').setAttribute('aria-pressed',true);say('Finding you…');watch=navigator.geolocation.watchPosition(p=>{const{longitude:a,latitude:b,accuracy:c}=p.coords;if(Math.abs(a+114.35)>.5||Math.abs(b-48.5)>.5)return lost('You’re not at Whitefish Mountain right now, so there’s nothing to show.');const[x,z]=place(a,b);if(x<0||z<0||x>W||z>D)return lost('You’re just outside the area this map covers.');spot=new THREE.Vector3(x-cx,ground(x,z)+4,z-cz);if(!flew){flew=true;$('toast').hidden=true;if(c>60)say(`Your location is only accurate to about ${Math.round(c*3.28/50)*50} ft.`);const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));go(x,z,1500,.85,s.theta)}draw()},e=>lost(e.code===1?'Location is turned off for this map. You can allow it in your browser or phone settings.':'Couldn’t find your location. Try again in the open.'),{enableHighAccuracy:true,maximumAge:5000,timeout:30000})};
+
+// search
+const ICON={green:'<circle cx="8" cy="8" r="7" fill="var(--green)"/>',blue:'<path d="M1 1h14v14H1z" fill="var(--blue)"/>',black:'<path d="M8 0l8 8-8 8-8-8z" fill="var(--mark)"/>','double-black':'<path d="M5 3l5 5-5 5-5-5zM15 3l5 5-5 5-5-5z" fill="var(--mark)"/>',lift:'<path d="M1 13L17 3" stroke="var(--lift)" stroke-width="4" stroke-linecap="round"/>'};
+const plain=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,''),title=t=>t.kind==='lift'&&/^\d/.test(t.no)?`Chair ${t.no}, ${t.n}`:t.n;
+const all=items.filter(t=>t.n).map(t=>({t,k:plain(title(t))})).sort((a,b)=>a.k.localeCompare(b.k,'en',{numeric:true}));
+const q=$('q'),hits=$('hits');let found=[],at=0;
+const shut=()=>{hits.hidden=true;q.setAttribute('aria-expanded',false);q.removeAttribute('aria-activedescendant')};
+const mark=()=>{[...hits.children].forEach((li,i)=>li.setAttribute('aria-selected',i===at));const li=hits.children[at];if(li&&found.length){q.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}};
+const seek=()=>{const k=plain(q.value).trim();if(!k){found=[];return shut()}
+ const rank=x=>x.k.startsWith(k)?0:(' '+x.k).includes(' '+k)?1:x.k.includes(k)||x.k.replace(/ /g,'').includes(k.replace(/ /g,''))?2:9;
+ found=all.map(x=>[rank(x),x.t]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,12).map(x=>x[1]);at=0;
+ hits.replaceChildren(...(found.length?found.map((t,i)=>{const li=document.createElement('li');li.id='hit-'+i;li.setAttribute('role','option');li.innerHTML=`<svg viewBox="0 0 20 16">${ICON[t.kind]}</svg>`;li.append(title(t));li.onpointerdown=e=>e.preventDefault();li.onclick=()=>open(t);return li}):[Object.assign(document.createElement('li'),{className:'none',textContent:plain('Easy Out').startsWith(k)?'Easy Out isn’t mapped yet':'No trail or lift by that name'})]));
+ hits.hidden=false;q.setAttribute('aria-expanded',true);mark()};
+const open=t=>{q.value=title(t);shut();q.blur();
+ if(!groups[t.kind].visible){groups[t.kind].visible=true;$('k-'+t.kind).setAttribute('aria-pressed',true)}
+ if(!fits(t)){type='';$('type').value='';lay()}
+ choose(t);const P=t.p.flat(),xs=P.map(a=>a[0]),zs=P.map(a=>a[2]),mid=a=>(Math.min(...a)+Math.max(...a))/2,wide=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs));
+ let hi=P[0],lo=P[0];for(const a of P){if(a[1]>hi[1])hi=a;if(a[1]<lo[1])lo=a}
+ const th=Math.atan2(lo[0]-hi[0],lo[2]-hi[2]),R=Math.max(1000,wide*(vw<=640?2.3:1.9)+250),near=vw<=640?R*.28:0;go(mid(xs)+Math.sin(th)*near,mid(zs)+Math.cos(th)*near,R,.82,th)};
+q.oninput=seek;q.onfocus=()=>{q.select();seek()};q.onblur=shut;
+q.onkeydown=e=>{if(e.key==='Escape'){shut();e.stopPropagation()}else if(hits.hidden||!found.length)return;else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:found.length-1))%found.length;mark()}else if(e.key==='Enter'){e.preventDefault();open(found[at])}};
+$('shut').onclick=()=>choose(null);addEventListener('keydown',e=>{if(e.key==='Escape')$('list').hidden&&$('about').hidden?choose(null):sheet(null)});
+const near=(px,py,reach)=>{for(const t of ranked){if(t.el.hidden)continue;const r=t.el.getBoundingClientRect();if(px>r.left-3&&px<r.right+3&&py>r.top-3&&py<r.bottom+3)return t}
+ let best=null,bd=reach;const a=new THREE.Vector3();for(const t of items){if(!shown(t))continue;for(const l of t.p){let q=null;for(const p of l){a.set(p[0]-cx,p[1],p[2]-cz);const s=project(a);if(s&&q){const dx=s[0]-q[0],dy=s[1]-q[1],f=Math.min(1,Math.max(0,((px-q[0])*dx+(py-q[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-q[0]-f*dx,py-q[1]-f*dy)+(t.x?3:0);if(d<bd&&seen(a)){bd=d;best=t}}q=s}}}
+ return best};
+let down=null;gl.domElement.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null});
+gl.domElement.addEventListener('pointerup',e=>{if(down&&e.isPrimary&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6)choose(near(e.clientX,e.clientY,e.pointerType==='touch'?22:12));down=null});
+
+const theme=()=>{const f=document.documentElement.dataset.theme,dark=f?f==='dark':matchMedia('(prefers-color-scheme:dark)').matches;skin.color.set(dark?0xa9bce0:0xffffff);sideM.color.set(dark?0x8092b8:0xffffff);draw()};
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+let first=true;const fit=()=>{vw=stage.clientWidth;vh=stage.clientHeight;if(!vw||!vh)return;cam.aspect=vw/vh;cam.updateProjectionMatrix();gl.setSize(vw,vh);for(const m of mats)m.resolution.set(vw,vh);if(first){first=false;go(...VIEWS.front,0)}draw()};
+const ro=new ResizeObserver(fit);ro.observe(stage);fit();theme();
+document.fonts?.ready.then(draw);count();check();
+if(!framed&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone)$('install').hidden=false;
+};
+// offline copy, on its own site only
+let top_;try{top_=self===top}catch{top_=false}
+if(top_&&'serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<15000)location.reload()})}
+try{start()}catch(e){console.error(e);wait.hidden=false;wait.textContent='This browser could not draw the 3D map. Try another browser, or turn on hardware acceleration.'}
+}
+</script></body></html>

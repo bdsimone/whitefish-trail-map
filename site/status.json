@@ -1,0 +1,496 @@
+{
+ "checked": "2026-12-24T17:36:55Z",
+ "report": "Thursday, Dec. 24, 2026",
+ "source": "https://skiwhitefish.com/snowreport/",
+ "trails": {
+  "1000 Turns": {
+   "open": true,
+   "groomed": true
+  },
+  "Bad Rock": {
+   "open": false,
+   "groomed": true
+  },
+  "Bench Runs": {
+   "open": true,
+   "groomed": true
+  },
+  "Big Ravine": {
+   "open": true,
+   "groomed": true
+  },
+  "Corkscrew": {
+   "open": true,
+   "groomed": true
+  },
+  "Easy Out": {
+   "open": true,
+   "groomed": true
+  },
+  "Inspiration": {
+   "open": true,
+   "groomed": true
+  },
+  "Russ's Street": {
+   "open": true,
+   "groomed": true
+  },
+  "Toni Matt": {
+   "open": true,
+   "groomed": true
+  },
+  "Bad Medicine": {
+   "open": true,
+   "groomed": false
+  },
+  "Big Face": {
+   "open": true,
+   "groomed": false
+  },
+  "Big Twig": {
+   "open": true,
+   "groomed": false
+  },
+  "Cal's Country": {
+   "open": true,
+   "groomed": false
+  },
+  "Chappy Hour": {
+   "open": true,
+   "groomed": false
+  },
+  "Chute": {
+   "open": true,
+   "groomed": false
+  },
+  "Elephant's Graveyard": {
+   "open": true,
+   "groomed": false
+  },
+  "Elkweed": {
+   "open": true,
+   "groomed": false
+  },
+  "Fault 2": {
+   "open": true,
+   "groomed": false
+  },
+  "Fault 3": {
+   "open": true,
+   "groomed": false
+  },
+  "Good Medicine": {
+   "open": true,
+   "groomed": false
+  },
+  "Haskill Slide": {
+   "open": true,
+   "groomed": false
+  },
+  "Headwall": {
+   "open": true,
+   "groomed": false
+  },
+  "Heep Steep": {
+   "open": true,
+   "groomed": false
+  },
+  "Larch": {
+   "open": true,
+   "groomed": false
+  },
+  "Little Bavaria": {
+   "open": true,
+   "groomed": false
+  },
+  "Middle Fork": {
+   "open": false,
+   "groomed": false
+  },
+  "Movie Land": {
+   "open": true,
+   "groomed": false
+  },
+  "No Name": {
+   "open": true,
+   "groomed": false
+  },
+  "North Bowl Face": {
+   "open": true,
+   "groomed": false
+  },
+  "Over the Hill Gang": {
+   "open": true,
+   "groomed": false
+  },
+  "Powder Bowl": {
+   "open": true,
+   "groomed": false
+  },
+  "Ptarmigan Bowl": {
+   "open": true,
+   "groomed": false
+  },
+  "Schmidt's Chute": {
+   "open": true,
+   "groomed": false
+  },
+  "Upper Langley": {
+   "open": true,
+   "groomed": false
+  },
+  "Ed's Run": {
+   "open": true,
+   "groomed": true
+  },
+  "Hellroaring": {
+   "open": true,
+   "groomed": true
+  },
+  "Home Again": {
+   "open": true,
+   "groomed": true
+  },
+  "Interstate": {
+   "open": true,
+   "groomed": true
+  },
+  "Mully's": {
+   "open": true,
+   "groomed": true
+  },
+  "Nice Day": {
+   "open": true,
+   "groomed": true
+  },
+  "Ranger Trail": {
+   "open": true,
+   "groomed": true
+  },
+  "Swift Creek": {
+   "open": true,
+   "groomed": true
+  },
+  "Heaven": {
+   "open": true,
+   "groomed": false
+  },
+  "Hibernation": {
+   "open": true,
+   "groomed": false
+  },
+  "Sandi's": {
+   "open": true,
+   "groomed": false
+  },
+  "Wood Lot": {
+   "open": true,
+   "groomed": false
+  },
+  "Hailey's": {
+   "open": true,
+   "groomed": true
+  },
+  "Hope Slope": {
+   "open": true,
+   "groomed": true
+  },
+  "Ski Way": {
+   "open": true,
+   "groomed": true
+  },
+  "Alpinglow Alley": {
+   "open": false,
+   "groomed": false
+  },
+  "Central Avenue": {
+   "open": true,
+   "groomed": false
+  },
+  "Expressway": {
+   "open": true,
+   "groomed": true
+  },
+  "Hogan's East": {
+   "open": true,
+   "groomed": true
+  },
+  "Friends of Langley": {
+   "open": true,
+   "groomed": false
+  },
+  "Hogan's": {
+   "open": true,
+   "groomed": false
+  },
+  "Langley": {
+   "open": true,
+   "groomed": false
+  },
+  "Powder Trap": {
+   "open": true,
+   "groomed": false
+  },
+  "Three Stooges": {
+   "open": true,
+   "groomed": false
+  },
+  "Moe Mentum": {
+   "open": true,
+   "groomed": true
+  },
+  "Don's Descent": {
+   "open": true,
+   "groomed": false
+  },
+  "East Rim": {
+   "open": true,
+   "groomed": false
+  },
+  "East Rim Face": {
+   "open": true,
+   "groomed": false
+  },
+  "Evan's Heaven": {
+   "open": true,
+   "groomed": false
+  },
+  "First Creek": {
+   "open": true,
+   "groomed": false
+  },
+  "Lee's Way": {
+   "open": true,
+   "groomed": false
+  },
+  "Moose": {
+   "open": true,
+   "groomed": false
+  },
+  "N.B.C.": {
+   "open": true,
+   "groomed": false
+  },
+  "Whitey's": {
+   "open": true,
+   "groomed": false
+  },
+  "Barndance": {
+   "open": true,
+   "groomed": true
+  },
+  "Chipmunk": {
+   "open": true,
+   "groomed": true
+  },
+  "Huckleberry Patch": {
+   "open": false,
+   "groomed": true
+  },
+  "Caribou": {
+   "open": true,
+   "groomed": true
+  },
+  "Goat Haunt": {
+   "open": true,
+   "groomed": true
+  },
+  "Gray Wolf": {
+   "open": true,
+   "groomed": true
+  },
+  "Silvertip": {
+   "open": true,
+   "groomed": true
+  },
+  "Whitetail": {
+   "open": true,
+   "groomed": true
+  },
+  "Big Horn": {
+   "open": true,
+   "groomed": false
+  },
+  "Black Bear": {
+   "open": true,
+   "groomed": false
+  },
+  "George's Gorge": {
+   "open": false,
+   "groomed": false
+  },
+  "Hollywood": {
+   "open": true,
+   "groomed": false
+  },
+  "Kodiak": {
+   "open": true,
+   "groomed": false
+  },
+  "Marmot": {
+   "open": true,
+   "groomed": false
+  },
+  "Glory Hole": {
+   "open": true,
+   "groomed": true
+  },
+  "Hell Fire": {
+   "open": true,
+   "groomed": true
+  },
+  "Lacy Lane": {
+   "open": true,
+   "groomed": true
+  },
+  "Chet's Stache": {
+   "open": true,
+   "groomed": false
+  },
+  "Connie's Coulee": {
+   "open": true,
+   "groomed": false
+  },
+  "Gray's Golf Course": {
+   "open": true,
+   "groomed": false
+  },
+  "Pat's Ride": {
+   "open": true,
+   "groomed": false
+  },
+  "Picture Chutes": {
+   "open": true,
+   "groomed": false
+  },
+  "RadJack": {
+   "open": true,
+   "groomed": false
+  },
+  "Short but Sweet": {
+   "open": true,
+   "groomed": false
+  },
+  "Sling Shot": {
+   "open": true,
+   "groomed": false
+  },
+  "Teepee": {
+   "open": true,
+   "groomed": false
+  },
+  "The Back 9": {
+   "open": true,
+   "groomed": false
+  },
+  "Wing and a Prayer": {
+   "open": true,
+   "groomed": false
+  },
+  "Lower Inspiration": {
+   "open": true,
+   "groomed": true
+  },
+  "Under Easy": {
+   "open": true,
+   "groomed": true
+  },
+  "Big Creek": {
+   "open": true,
+   "groomed": false
+  },
+  "Hidden Meadow": {
+   "open": true,
+   "groomed": false
+  },
+  "Inside Road": {
+   "open": true,
+   "groomed": false
+  },
+  "North Fork": {
+   "open": true,
+   "groomed": false
+  },
+  "One Grand Parade": {
+   "open": true,
+   "groomed": false
+  },
+  "Outside Road": {
+   "open": true,
+   "groomed": false
+  },
+  "Ridge Run": {
+   "open": true,
+   "groomed": false
+  },
+  "Lodi Ridge": {
+   "open": true,
+   "groomed": true
+  },
+  "Lynx": {
+   "open": true,
+   "groomed": true
+  },
+  "Trapper's Trail": {
+   "open": true,
+   "groomed": true
+  },
+  "Stumptown": {
+   "open": true,
+   "groomed": false
+  },
+  "Whiskey Spring": {
+   "open": true,
+   "groomed": false
+  },
+  "Big Easy Carpet Area": {
+   "open": true,
+   "groomed": true
+  },
+  "2 Easy Carpet Area": {
+   "open": true,
+   "groomed": true
+  },
+  "Depot Terrain Park": {
+   "open": true,
+   "groomed": true
+  },
+  "Minnow Park": {
+   "open": true,
+   "groomed": true
+  },
+  "2nd Street Park": {
+   "open": false,
+   "groomed": false
+  },
+  "Central Avenue Park": {
+   "open": false,
+   "groomed": false
+  },
+  "Goat Haunt SB Course": {
+   "open": false,
+   "groomed": false
+  },
+  "Lower Central Avenue": {
+   "open": false,
+   "groomed": false
+  }
+ },
+ "lifts": {
+  "Chair 1 - Big Mountain Express": true,
+  "Chair 2 - Swift Creek Express": true,
+  "Chair 3 - Tenderfoot": true,
+  "Chair 4 - Snow Ghost Express": true,
+  "Chair 5 - East Rim": true,
+  "Chair 6 - Base Lodge": true,
+  "Chair 7 - Big Creek Express": true,
+  "Chair 8 - Hellroaring": true,
+  "Chair 9 - Easy Rider": true,
+  "Chair 11 - Flower Point": false,
+  "Bigfoot T-Bar 2": false,
+  "Big Easy Carpet": true,
+  "2 Easy Carpet": true,
+  "Terrain Parks": false
+ },
+ "new": []
+}
