@@ -57,7 +57,7 @@ svg{flex:none;margin-top:-3px}
 #dock{position:fixed;left:16px;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 #note{margin:0;font-size:13px;background:var(--panel);border-radius:6px;padding:2px 4px 0 10px;display:flex;align-items:center;gap:4px}#note a{color:inherit}#note button{min-height:36px;border:0;background:none;font-size:13px;padding:2px 8px 0;text-decoration:underline}
 #mine{background:#ffc928;border-color:#ffc928;color:#14171c}
-#mine b{font-weight:900}#mark{display:flex;flex-wrap:wrap;gap:8px}#unclear{width:100%;justify-content:center;margin:8px 0 10px}
+#mine b{font-weight:900}#mark{display:flex;flex-wrap:wrap;gap:8px}#wipe-open{width:100%;justify-content:center;margin:8px 0 10px}#wipe{box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}#wipe::backdrop{background:rgba(8,14,26,.55)}#wipe h2{margin:0 0 6px;font-size:21px}#wipe p{margin:0 0 14px;line-height:1.4}#wipe button{width:100%;min-height:44px;justify-content:center;margin-top:8px}#wipe .del{background:#c21f2b;border-color:#c21f2b;color:#fff}#wipe [hidden]{display:none}
 .sheet{position:fixed;z-index:5;right:0;top:0;bottom:0;width:min(400px,100%);overflow:auto;overscroll-behavior:contain;background:var(--panel);box-shadow:0 0 40px #06183366;padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:max(18px,env(safe-area-inset-right))}
 .sheet[hidden]{display:none}.head{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 8px}
 .sheet h2{margin:0;font-weight:900;font-size:26px;line-height:1}.x{border:0;width:44px;padding:0;justify-content:center;font-size:24px}.sheet h3{margin:20px 0 4px;font-size:18px;font-weight:900}.sheet p{margin:0 0 8px;font-size:15px}.sheet a{color:inherit}
@@ -111,10 +111,10 @@ svg{flex:none;margin-top:-3px}
 </div></header>
 <section id="card" hidden aria-live="polite"><h2></h2><div></div><button id="shut" aria-label="Close">×</button></section>
 <div id="dock"><p id="note">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, USGS <button id="about-open">About</button></p>
-<div id="mark"><button id="mine"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8l5 5L16 3" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>My trails <b id="count"></b></button><button id="clear" hidden></button></div></div>
+<div id="mark"><button id="mine"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8l5 5L16 3" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>My trails <b id="count"></b></button><button id="clear" hidden>Clear all</button></div></div>
 <section class="sheet" id="list" hidden aria-label="My trails"><div class="head"><h2>My trails</h2><button class="x" aria-label="Close">×</button></div>
 <div class="tabs" role="group" aria-label="View"><button id="tab-day" aria-pressed="true">By day</button><button id="tab-season" aria-pressed="false">Season</button></div>
-<button id="unclear" hidden>Show cleared highlights again</button><div id="p-day"><div class="daynav"><button id="day-prev" aria-label="Previous day">‹</button><label id="daylabel"><b id="dayname"></b><input type="date" id="day" aria-label="Choose a day"></label><button id="day-next" aria-label="Next day">›</button></div>
+<button id="wipe-open" hidden>Clear all</button><div id="p-day"><div class="daynav"><button id="day-prev" aria-label="Previous day">‹</button><label id="daylabel"><b id="dayname"></b><input type="date" id="day" aria-label="Choose a day"></label><button id="day-next" aria-label="Next day">›</button></div>
 <dl class="sum" id="day-sum"></dl><button id="make-open">Build a run from several trails</button><div id="day-runs"></div><p class="hint" id="day-hint"></p><div id="day-rows"></div></div>
 <div id="p-season" hidden><div class="row"><select id="season" aria-label="Season"></select></div>
 <div id="tally"><b></b><span></span><i><u></u></i></div><dl class="sum" id="season-sum"></dl>
@@ -127,6 +127,7 @@ svg{flex:none;margin-top:-3px}
 <h3>What to trust</h3><p>This is an unofficial map made by a fan, not by the resort. Don't navigate by it, and always follow resort signs and closures.</p><p>Heights are drawn 1.4 times real. Lengths and elevations are measured from map data. Dashed trails are placed by eye from the resort's map. Thin lines aren't on the resort's run list.</p>
 <h3>Sources</h3><p>Trails, lifts and most tree runs: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Elevation: USGS. Difficulty, open and groomed trails: <a href="https://skiwhitefish.com/snowreport/">resort snow report</a>.</p>
 <h3>Privacy</h3><p>Your trail list and location stay on your device.</p></section>
+<dialog id="wipe" aria-labelledby="wipe-h"><h2 id="wipe-h">Clear logged runs?</h2><p>This deletes the runs, their feet and miles, and their highlights on the map. It can’t be undone.</p><button class="del" id="wipe-day"></button><button class="del" id="wipe-all"></button><button id="wipe-no">Cancel</button></dialog>
 <section id="make" hidden aria-label="Build a run"><div class="mh"><h2>Build a run</h2><span id="make-day"></span><button id="make-x" aria-label="Cancel">×</button></div>
 <p id="make-hint"></p><div id="legs"></div><div class="mf"><p id="make-sum" role="status"></p><button id="make-save">Save run</button></div></section>
 <div id="toast" role="status" hidden></div>
@@ -194,22 +195,18 @@ const fits=t=>t.kind==='lift'||!type||(type==='open'?live(t)?.open===true:type==
 // runs: {trail name: ["2026-12-24", ...]}, one date per run, kept on this device
 const KEY='whitefish-trails-done',real=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&!isNaN(new Date(x)),clean=d=>{const o={};for(const k in d||{})if(Array.isArray(d[k])){const a=d[k].filter(real).sort();if(a.length)o[k]=a}return o};let done={};try{done=clean(JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 // combined runs: [{id, d: date, legs: [{n: trail, p: path, a: start, b: end, k: counts as done}], ft, mi}]
-const RKEY='whitefish-runs',okRun=x=>x&&typeof x.id==='string'&&real(x.d)&&isFinite(x.ft)&&isFinite(x.mi)&&Array.isArray(x.legs)&&x.legs.length>0&&x.legs.every(l=>typeof l.n==='string'&&l.a>=0&&l.b<=1&&l.a<l.b),runList=x=>Array.isArray(x)?x.filter(okRun):[];let combos=[];try{combos=runList(JSON.parse(localStorage.getItem(RKEY)||'[]'))}catch{}
+const RKEY='whitefish-runs',okRun=x=>x&&typeof x.id==='string'&&real(x.d)&&isFinite(x.ft)&&isFinite(x.mi)&&Array.isArray(x.legs)&&x.legs.length>0&&x.legs.every(l=>typeof l.n==='string'&&l.a>=0&&l.b<=1&&l.a<l.b),runList=x=>Array.isArray(x)?x.filter(okRun):[];try{localStorage.removeItem('whitefish-cleared')}catch{}let combos=[];try{combos=runList(JSON.parse(localStorage.getItem(RKEY)||'[]'))}catch{}
 const legDates=n=>combos.filter(c=>c.legs.some(l=>l.k&&l.n===n)).map(c=>c.d);
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const seasonOf=x=>{const y=+x.slice(0,4);return +x.slice(5,7)>=8?y:y-1},NOW=seasonOf(day());let season=NOW;
 const datesIn=n=>[...(done[n]||[]),...legDates(n)].sort().filter(x=>season==='all'||seasonOf(x)===season),doneIn=n=>datesIn(n).length>0;
-// highlights cleared from the map: {t: {trail: [dates]}, r: [run ids]}. The log itself is untouched, and anything logged later lights up as usual
-const CKEY='whitefish-cleared',readCleared=x=>{let o={};try{o=JSON.parse(x||'{}')||{}}catch{}return{t:clean(o.t),r:Array.isArray(o.r)?o.r.filter(x=>typeof x==='string'):[]}};let cleared=readCleared((()=>{try{return localStorage.getItem(CKEY)}catch{}})());
-const without=(a,b)=>{const c=[...b];return a.filter(x=>{const i=c.indexOf(x);if(i<0)return true;c.splice(i,1);return false})},inSeason=x=>season==='all'||seasonOf(x)===season;
-const litRuns=()=>combos.filter(c=>inSeason(c.d)&&!cleared.r.includes(c.id)),lit=n=>without(done[n]||[],cleared.t[n]||[]).some(inSeason)||litRuns().some(c=>c.legs.some(l=>l.k&&l.n===n));
 const nice=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const DS=['green','blue','black','double-black'],M={case:{},main:{},dash:{},thin:{},core:lineMat(0xffffff,1.2),done:lineMat(0xffb300,14)};
 for(const d of DS){const w=d==='double-black'?5:3.4;M.case[d]=lineMat(0xffffff,w+2.2);M.main[d]=lineMat(COL[d],w);M.dash[d]=lineMat(COL[d],w,1);M.thin[d]=lineMat(COL[d],1.8)}
 const lay=()=>{for(const d of DS){const g=groups[d],of=f=>trails.filter(t=>t.d===d&&fits(t)&&f(t)).flatMap(t=>t.p),solid=of(t=>!t.x&&!t.a);
  while(g.children.length){g.children[0].geometry.dispose();g.remove(g.children[0])}
- add(g,of(t=>t.c&&lit(t.n)),M.done,.5);
- add(g,litRuns().flatMap(c=>c.legs.filter(l=>!l.k)).flatMap(l=>{const t=BYID.get(l.n),p=t&&t.d===d&&fits(t)&&paths(t)[l.p||0];return p?[part(p,l.a,l.b)]:[]}),M.done,.5);add(g,solid,M.case[d],1);add(g,solid,M.main[d],2);if(d==='double-black')add(g,solid,M.core,3);add(g,of(t=>t.a),M.dash[d],2);add(g,of(t=>t.x),M.thin[d],2)}};
+ add(g,of(t=>t.c&&doneIn(t.n)),M.done,.5);
+ add(g,combos.filter(c=>season==='all'||seasonOf(c.d)===season).flatMap(c=>c.legs.filter(l=>!l.k)).flatMap(l=>{const t=BYID.get(l.n),p=t&&t.d===d&&fits(t)&&paths(t)[l.p||0];return p?[part(p,l.a,l.b)]:[]}),M.done,.5);add(g,solid,M.case[d],1);add(g,solid,M.main[d],2);if(d==='double-black')add(g,solid,M.core,3);add(g,of(t=>t.a),M.dash[d],2);add(g,of(t=>t.x),M.thin[d],2)}};
 lay();
 const menu=()=>{const list=trails.filter(t=>t.c),n=f=>list.filter(f).length,opts=[['','All trails'],...(status?[['open',`Open (${n(t=>live(t)?.open===true)})`]]:[]),['done',`Done (${n(t=>doneIn(t.n))})`],['todo',`Still to do (${n(t=>!doneIn(t.n))})`],...Object.keys(TYPES).map(k=>[k,`${TYPES[k]} (${n(t=>typeOf(t)===k)})`])];
  $('type').replaceChildren(...opts.map(([v,x])=>new Option(x,v)));$('type').value=type};
@@ -286,12 +283,11 @@ const liftOpen=t=>{if(!status)return;for(const k in status.lifts){const m=k.matc
 const LIST=[...trails.filter(t=>t.c).map(t=>({n:t.n,d:t.d,c:t.c,t})),{n:'Easy Out',d:'green',c:'Chair 1 - Big Mountain Express'}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(RKEY,JSON.stringify(combos));return true}catch{say('This browser won’t save your list. Check that private browsing is off.');return false}};
 let hush=0;const say=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,4500)};
-const keepCleared=()=>{try{localStorage.setItem(CKEY,JSON.stringify(cleared))}catch{}};
-// forget cleared entries that are no longer in the log, so logging them again lights them up
-const prune=()=>{const was=JSON.stringify(cleared),t={};for(const n in cleared.t){const a=cleared.t[n],k=without(a,without(a,done[n]||[]));if(k.length)t[n]=k}cleared={t,r:cleared.r.filter(id=>combos.some(c=>c.id===id))};if(JSON.stringify(cleared)!==was)keepCleared()};
-const clearButtons=()=>{const any=Object.keys(done).some(lit)||litRuns().length>0,gone=cleared.r.length>0||Object.keys(cleared.t).length>0;$('clear').hidden=!any&&!gone;$('clear').textContent=any?'Clear highlights':'Show highlights';$('unclear').hidden=!gone};
-const clearMarks=()=>{cleared={t:clean(done),r:combos.map(c=>c.id)};keepCleared();fresh();say('Highlights cleared. Your logged days and totals are still in My trails.')},showMarks=()=>{cleared={t:{},r:[]};keepCleared();fresh();say('Highlights are back on the map.')};
-const fresh=()=>{prune();clearButtons();lay();menu();count();if(!$('list').hidden)rows();if(sel)shown(sel)?choose(sel):choose(null);if(making)trace();draw()};
+const clearButtons=()=>{$('clear').hidden=$('wipe-open').hidden=!combos.length&&!Object.keys(done).length};
+// deletes logged runs for good: one day, or every day when x is null
+const wipe=x=>{if(x===null){done={};combos=[]}else{for(const n in done){const a=done[n].filter(y=>y!==x);if(a.length)done[n]=a;else delete done[n]}combos=combos.filter(c=>c.d!==x)}if(season!=='all'&&!Object.values(done).flat().concat(combos.map(c=>c.d)).some(y=>seasonOf(y)===season))season=NOW;const ok=save();fresh();if(ok)say('Cleared. You can start logging again.')};
+let wiping=null;const askWipe=x=>{const o=total(y=>y===x),all=total(()=>true),k=(n,f)=>`${many(n,'run')}, ${feet(f)} ft`;wiping=x;$('wipe-day').hidden=!x||!o.runs||o.runs===all.runs;$('wipe-day').textContent=`Clear ${x===day()?'today':nice(x||day())} only (${k(o.runs,o.ft)})`;$('wipe-all').textContent=o.runs===all.runs?`Clear ${x===day()?'today':nice(x)} (${k(all.runs,all.ft)})`:`Clear every day (${k(all.runs,all.ft)})`;$('wipe').showModal();$('wipe-no').focus()};
+const fresh=()=>{clearButtons();lay();menu();count();if(!$('list').hidden)rows();if(sel)shown(sel)?choose(sel):choose(null);if(making)trace();draw()};
 const runs=(n,x)=>(done[n]||[]).filter(y=>y===x).length;
 const log=(n,x,by)=>{const a=done[n]||[];if(by>0)a.push(x);else{const i=a.indexOf(x);if(i>=0)a.splice(i,1)}if(a.length)done[n]=a.sort();else delete done[n];
  if(by>0){navigator.storage?.persist?.().catch(()=>{});if(season!=='all'&&season!==seasonOf(x)&&x===day())season=NOW}save();const keep=sel;fresh();if(keep&&!sel)say(n+(by>0?' is done.':' is back on your list.'))};
@@ -320,10 +316,10 @@ const count=()=>{$('count').textContent=`${LIST.filter(x=>doneIn(x.n)).length} o
 const seasons=()=>{const ys=new Set([NOW]);for(const k in done)done[k].forEach(x=>ys.add(seasonOf(x)));combos.forEach(c=>ys.add(seasonOf(c.d)));$('season').replaceChildren(...[...ys].sort((a,b)=>b-a).map(y=>new Option(`Season ${y}–${String(y+1).slice(2)}`,y)),new Option('All seasons','all'));$('season').value=season};
 $('season').onchange=e=>{season=e.target.value==='all'?'all':+e.target.value;fresh()};$('which').onchange=rows;
 let back=null;const sheet=id=>{for(const k of['list','about'])$(k).hidden=k!==id;if(id){back=document.activeElement;choose(null);$(id).querySelector('.x').focus({preventScroll:true});if(id==='list'){at_=day();view('day')}}else back?.focus({preventScroll:true})};
-$('clear').onclick=()=>$('clear').textContent==='Clear highlights'?clearMarks():showMarks();$('unclear').onclick=showMarks;$('mine').onclick=()=>sheet('list');$('about-open').onclick=()=>sheet('about');for(const b of document.querySelectorAll('.sheet .x'))b.onclick=()=>sheet(null);
+$('clear').onclick=()=>askWipe(day());$('wipe-open').onclick=()=>askWipe(tab==='day'?at_:null);$('wipe-no').onclick=()=>$('wipe').close();$('wipe-day').onclick=()=>{$('wipe').close();wipe(wiping)};$('wipe-all').onclick=()=>{$('wipe').close();wipe(null)};$('mine').onclick=()=>sheet('list');$('about-open').onclick=()=>sheet('about');for(const b of document.querySelectorAll('.sheet .x'))b.onclick=()=>sheet(null);
 $('copy').onclick=async()=>{const x=JSON.stringify({done,runs:combos});try{await navigator.clipboard.writeText(x);$('said').textContent='Copied.'}catch{$('paste').value=x;$('paste').select();$('said').textContent='Copy the text in the box.'}};
 $('restore').onclick=()=>{try{const all_=JSON.parse($('paste').value),d=all_.done||all_,more=runList(all_.runs).filter(c=>!combos.some(o=>o.id===c.id)),names=new Set(LIST.map(x=>x.n));let n=0;for(const k in d){if(!names.has(k)||!Array.isArray(d[k]))continue;const ok=d[k].filter(real);if(ok.length){const a=done[k]||[];for(const x of new Set(ok))for(let i=runs(k,x),m=ok.filter(y=>y===x).length;i<m;i++)a.push(x);done[k]=a.sort();n++}}if(!n&&!more.length)throw 0;combos.push(...more);save();fresh();$('paste').value='';$('said').textContent=`Added ${many(n,'trail')} and ${many(more.length,'combined run')}.`}catch{$('said').textContent='That doesn’t look like a copied list. Paste the whole text and try again.'}};
-addEventListener('storage',e=>{if(e.key===CKEY){cleared=readCleared(e.newValue);fresh()}if(e.key===RKEY){try{combos=runList(JSON.parse(e.newValue||'[]'))}catch{}fresh()}if(e.key===KEY){try{done=clean(JSON.parse(e.newValue||'{}'))}catch{}fresh()}});
+addEventListener('storage',e=>{if(e.key===RKEY){try{combos=runList(JSON.parse(e.newValue||'[]'))}catch{}fresh()}if(e.key===KEY){try{done=clean(JSON.parse(e.newValue||'{}'))}catch{}fresh()}});
 
 // build a run from trails, or parts of them
 let making=null;const legText=l=>{const t=BYID.get(l.n),w=l.a<.02&&l.b>.98;return(t?.n||'Connector')+(w?'':` (${Math.max(1,Math.round((l.b-l.a)*100))}%)`)};
@@ -351,7 +347,7 @@ const panel=()=>{const ls=making.legs;$('make-hint').textContent=ls.length?ls.le
 const build=(d,ts=[],edit=null)=>{sheet(null);choose(null);making={d,legs:edit?edit.legs.map(l=>({...l,p:l.p||0,fixed:true,set:1})):[],id:edit?.id,open:-1};$('make').hidden=false;for(const t of ts)addLeg(t);if(ts.length===1)making.open=0;panel()};
 const stop=()=>{making=null;$('make').hidden=true;trace()};
 $('make-open').onclick=()=>build(at_);$('make-x').onclick=stop;
-$('make-save').onclick=()=>{const o=tally(),cut=x=>Math.round(x*1e4)/1e4,c={id:making.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:making.d,legs:making.legs.map(l=>({n:l.n,p:l.p,a:cut(l.a),b:cut(l.b),k:l.k?1:0})),ft:Math.round(o.ft),mi:Math.round(o.mi*1000)/1000},i=combos.findIndex(x=>x.id===c.id);i<0?combos.push(c):combos[i]=c;cleared.r=cleared.r.filter(id=>id!==c.id);keepCleared();navigator.storage?.persist?.().catch(()=>{});const d=making.d;stop();if(save())say(`Run saved: ${feet(c.ft)} ft, ${miles(c.mi)} miles.`);if(season!=='all'&&season!==seasonOf(d)&&d===day())season=NOW;fresh()};
+$('make-save').onclick=()=>{const o=tally(),cut=x=>Math.round(x*1e4)/1e4,c={id:making.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:making.d,legs:making.legs.map(l=>({n:l.n,p:l.p,a:cut(l.a),b:cut(l.b),k:l.k?1:0})),ft:Math.round(o.ft),mi:Math.round(o.mi*1000)/1000},i=combos.findIndex(x=>x.id===c.id);i<0?combos.push(c):combos[i]=c;navigator.storage?.persist?.().catch(()=>{});const d=making.d;stop();if(save())say(`Run saved: ${feet(c.ft)} ft, ${miles(c.mi)} miles.`);if(season!=='all'&&season!==seasonOf(d)&&d===day())season=NOW;fresh()};
 const showRuns=x=>{const mine=combos.filter(c=>c.d===x);$('day-runs').replaceChildren(...mine.map(c=>{const r=document.createElement('div'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');r.className='combo';b.textContent=c.legs.map(legText).join(' to ');s.textContent=`${feet(c.ft)} ft, ${miles(c.mi)} miles`;d.append(b,s);r.append(d);const known=c.legs.every(l=>BYID.has(l.n)&&paths(BYID.get(l.n))[l.p||0]);for(const[k,f]of[...(known?[['Edit',()=>build(c.d,[],c)]]:[]),['Delete',()=>{combos=combos.filter(o=>o!==c);save();fresh();say('Run deleted.')}]]){const e=document.createElement('button');e.textContent=k;e.setAttribute('aria-label',`${k} run: ${b.textContent}`);e.onclick=f;r.append(e)}return r}))};
 
 // today's open and groomed trails
@@ -386,7 +382,7 @@ const open=t=>{q.value=title(t);shut();q.blur();if(making)return addLeg(t);
  const th=Math.atan2(lo[0]-hi[0],lo[2]-hi[2]),R=Math.max(1000,wide*(vw<=640?2.3:1.9)+250),near=vw<=640?R*.28:0;go(mid(xs)+Math.sin(th)*near,mid(zs)+Math.cos(th)*near,R,.82,th)};
 q.oninput=seek;q.onfocus=()=>{q.select();seek()};q.onblur=shut;
 q.onkeydown=e=>{if(e.key==='Escape'){shut();e.stopPropagation()}else if(hits.hidden||!found.length)return;else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:found.length-1))%found.length;mark()}else if(e.key==='Enter'){e.preventDefault();open(found[at])}};
-$('shut').onclick=()=>choose(null);addEventListener('keydown',e=>{if(e.key==='Escape')$('list').hidden&&$('about').hidden?making?stop():choose(null):sheet(null)});
+$('shut').onclick=()=>choose(null);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wipe').open)$('list').hidden&&$('about').hidden?making?stop():choose(null):sheet(null)});
 const near=(px,py,reach)=>{for(const t of ranked){if(t.el.hidden)continue;const r=t.el.getBoundingClientRect();if(px>r.left-3&&px<r.right+3&&py>r.top-3&&py<r.bottom+3)return t}
  let best=null,bd=reach;const a=new THREE.Vector3();for(const t of items){if(!shown(t))continue;for(const l of t.p){let q=null;for(const p of l){a.set(p[0]-cx,p[1],p[2]-cz);const s=project(a);if(s&&q){const dx=s[0]-q[0],dy=s[1]-q[1],f=Math.min(1,Math.max(0,((px-q[0])*dx+(py-q[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(px-q[0]-f*dx,py-q[1]-f*dy)+(t.x?3:0);if(d<bd&&seen(a)){bd=d;best=t}}q=s}}}
  return best};
