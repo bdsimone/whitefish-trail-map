@@ -57,7 +57,7 @@ svg{flex:none;margin-top:-3px}
 #dock{position:fixed;left:16px;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 #note{margin:0;font-size:13px;background:var(--panel);border-radius:6px;padding:2px 4px 0 10px;display:flex;align-items:center;gap:4px}#note a{color:inherit}#note button{min-height:36px;border:0;background:none;font-size:13px;padding:2px 8px 0;text-decoration:underline}
 #mine{background:#ffc928;border-color:#ffc928;color:#14171c}
-#mine b{font-weight:900}
+#mine b{font-weight:900}#mark{display:flex;flex-wrap:wrap;gap:8px}#unclear{width:100%;justify-content:center;margin:8px 0 10px}
 .sheet{position:fixed;z-index:5;right:0;top:0;bottom:0;width:min(400px,100%);overflow:auto;overscroll-behavior:contain;background:var(--panel);box-shadow:0 0 40px #06183366;padding:0 18px calc(24px + env(safe-area-inset-bottom));padding-right:max(18px,env(safe-area-inset-right))}
 .sheet[hidden]{display:none}.head{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 0 8px}
 .sheet h2{margin:0;font-weight:900;font-size:26px;line-height:1}.x{border:0;width:44px;padding:0;justify-content:center;font-size:24px}.sheet h3{margin:20px 0 4px;font-size:18px;font-weight:900}.sheet p{margin:0 0 8px;font-size:15px}.sheet a{color:inherit}
@@ -111,10 +111,10 @@ svg{flex:none;margin-top:-3px}
 </div></header>
 <section id="card" hidden aria-live="polite"><h2></h2><div></div><button id="shut" aria-label="Close">×</button></section>
 <div id="dock"><p id="note">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, USGS <button id="about-open">About</button></p>
-<button id="mine"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8l5 5L16 3" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>My trails <b id="count"></b></button></div>
+<div id="mark"><button id="mine"><svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 8l5 5L16 3" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>My trails <b id="count"></b></button><button id="clear" hidden></button></div></div>
 <section class="sheet" id="list" hidden aria-label="My trails"><div class="head"><h2>My trails</h2><button class="x" aria-label="Close">×</button></div>
 <div class="tabs" role="group" aria-label="View"><button id="tab-day" aria-pressed="true">By day</button><button id="tab-season" aria-pressed="false">Season</button></div>
-<div id="p-day"><div class="daynav"><button id="day-prev" aria-label="Previous day">‹</button><label id="daylabel"><b id="dayname"></b><input type="date" id="day" aria-label="Choose a day"></label><button id="day-next" aria-label="Next day">›</button></div>
+<button id="unclear" hidden>Show cleared highlights again</button><div id="p-day"><div class="daynav"><button id="day-prev" aria-label="Previous day">‹</button><label id="daylabel"><b id="dayname"></b><input type="date" id="day" aria-label="Choose a day"></label><button id="day-next" aria-label="Next day">›</button></div>
 <dl class="sum" id="day-sum"></dl><button id="make-open">Build a run from several trails</button><div id="day-runs"></div><p class="hint" id="day-hint"></p><div id="day-rows"></div></div>
 <div id="p-season" hidden><div class="row"><select id="season" aria-label="Season"></select></div>
 <div id="tally"><b></b><span></span><i><u></u></i></div><dl class="sum" id="season-sum"></dl>
@@ -199,13 +199,17 @@ const legDates=n=>combos.filter(c=>c.legs.some(l=>l.k&&l.n===n)).map(c=>c.d);
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const seasonOf=x=>{const y=+x.slice(0,4);return +x.slice(5,7)>=8?y:y-1},NOW=seasonOf(day());let season=NOW;
 const datesIn=n=>[...(done[n]||[]),...legDates(n)].sort().filter(x=>season==='all'||seasonOf(x)===season),doneIn=n=>datesIn(n).length>0;
+// highlights cleared from the map: {t: {trail: [dates]}, r: [run ids]}. The log itself is untouched, and anything logged later lights up as usual
+const CKEY='whitefish-cleared',readCleared=x=>{let o={};try{o=JSON.parse(x||'{}')||{}}catch{}return{t:clean(o.t),r:Array.isArray(o.r)?o.r.filter(x=>typeof x==='string'):[]}};let cleared=readCleared((()=>{try{return localStorage.getItem(CKEY)}catch{}})());
+const without=(a,b)=>{const c=[...b];return a.filter(x=>{const i=c.indexOf(x);if(i<0)return true;c.splice(i,1);return false})},inSeason=x=>season==='all'||seasonOf(x)===season;
+const litRuns=()=>combos.filter(c=>inSeason(c.d)&&!cleared.r.includes(c.id)),lit=n=>without(done[n]||[],cleared.t[n]||[]).some(inSeason)||litRuns().some(c=>c.legs.some(l=>l.k&&l.n===n));
 const nice=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const DS=['green','blue','black','double-black'],M={case:{},main:{},dash:{},thin:{},core:lineMat(0xffffff,1.2),done:lineMat(0xffb300,14)};
 for(const d of DS){const w=d==='double-black'?5:3.4;M.case[d]=lineMat(0xffffff,w+2.2);M.main[d]=lineMat(COL[d],w);M.dash[d]=lineMat(COL[d],w,1);M.thin[d]=lineMat(COL[d],1.8)}
 const lay=()=>{for(const d of DS){const g=groups[d],of=f=>trails.filter(t=>t.d===d&&fits(t)&&f(t)).flatMap(t=>t.p),solid=of(t=>!t.x&&!t.a);
  while(g.children.length){g.children[0].geometry.dispose();g.remove(g.children[0])}
- add(g,of(t=>t.c&&doneIn(t.n)),M.done,.5);
- add(g,combos.filter(c=>season==='all'||seasonOf(c.d)===season).flatMap(c=>c.legs.filter(l=>!l.k)).flatMap(l=>{const t=BYID.get(l.n),p=t&&t.d===d&&fits(t)&&paths(t)[l.p||0];return p?[part(p,l.a,l.b)]:[]}),M.done,.5);add(g,solid,M.case[d],1);add(g,solid,M.main[d],2);if(d==='double-black')add(g,solid,M.core,3);add(g,of(t=>t.a),M.dash[d],2);add(g,of(t=>t.x),M.thin[d],2)}};
+ add(g,of(t=>t.c&&lit(t.n)),M.done,.5);
+ add(g,litRuns().flatMap(c=>c.legs.filter(l=>!l.k)).flatMap(l=>{const t=BYID.get(l.n),p=t&&t.d===d&&fits(t)&&paths(t)[l.p||0];return p?[part(p,l.a,l.b)]:[]}),M.done,.5);add(g,solid,M.case[d],1);add(g,solid,M.main[d],2);if(d==='double-black')add(g,solid,M.core,3);add(g,of(t=>t.a),M.dash[d],2);add(g,of(t=>t.x),M.thin[d],2)}};
 lay();
 const menu=()=>{const list=trails.filter(t=>t.c),n=f=>list.filter(f).length,opts=[['','All trails'],...(status?[['open',`Open (${n(t=>live(t)?.open===true)})`]]:[]),['done',`Done (${n(t=>doneIn(t.n))})`],['todo',`Still to do (${n(t=>!doneIn(t.n))})`],...Object.keys(TYPES).map(k=>[k,`${TYPES[k]} (${n(t=>typeOf(t)===k)})`])];
  $('type').replaceChildren(...opts.map(([v,x])=>new Option(x,v)));$('type').value=type};
@@ -224,7 +228,7 @@ const ranked=items.filter(t=>t.el).sort((a,b)=>!!b.no-!!a.no||(a.kind==='lift')-
 const v=new THREE.Vector3();let vw=1,vh=1,pins=[];
 const seen=p=>{const o=cam.position;for(let i=1;i<46;i++){const f=i/46,x=p.x+(o.x-p.x)*f,y=p.y+(o.y-p.y)*f,z=p.z+(o.z-p.z)*f;if(y>1700*EX)return true;if(Math.abs(x)<cx&&Math.abs(z)<cz&&i>1&&ground(x+cx,z+cz)>y+4)return false}return true};
 const project=p=>{v.copy(p).project(cam);return v.z<1?[(v.x+1)/2*vw,(1-v.y)/2*vh]:null};
-const label=()=>{const used=[...document.querySelectorAll('header h1,#key button,#kind,#find,#views button,#zoom button,#card:not([hidden]),#make:not([hidden]),#note,#mine')].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]});
+const label=()=>{const used=[...document.querySelectorAll('header h1,#key button,#kind,#find,#views button,#zoom button,#card:not([hidden]),#make:not([hidden]),#note,#mine,#clear:not([hidden])')].map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]});
  const far=cam.position.distanceTo(ctl.target),most=far>5200?26:far>3000?48:200;let n=0;
  for(const t of sel&&sel.el?[sel,...ranked.filter(t=>t!==sel)]:ranked){let ok=false;t.el.classList.toggle('on',t===sel);
   if(shown(t)&&(n<most||t===sel)){const s=project(t.at);if(s&&s[0]>0&&s[0]<vw&&s[1]>0&&s[1]<vh){const w=t.el.textContent.length*(t===sel?8.6:7.2)+(t.kind==='lift'||t===sel?20:4),h=t===sel?28:20,x=s[0]-w/2,y=s[1]-h-(t.kind==='lift'?0:3),r=[x-3,y-2,x+w+3,y+h+2];
@@ -282,7 +286,12 @@ const liftOpen=t=>{if(!status)return;for(const k in status.lifts){const m=k.matc
 const LIST=[...trails.filter(t=>t.c).map(t=>({n:t.n,d:t.d,c:t.c,t})),{n:'Easy Out',d:'green',c:'Chair 1 - Big Mountain Express'}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(RKEY,JSON.stringify(combos));return true}catch{say('This browser won’t save your list. Check that private browsing is off.');return false}};
 let hush=0;const say=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(hush);hush=setTimeout(()=>e.hidden=true,4500)};
-const fresh=()=>{lay();menu();count();if(!$('list').hidden)rows();if(sel)shown(sel)?choose(sel):choose(null);if(making)trace();draw()};
+const keepCleared=()=>{try{localStorage.setItem(CKEY,JSON.stringify(cleared))}catch{}};
+// forget cleared entries that are no longer in the log, so logging them again lights them up
+const prune=()=>{const was=JSON.stringify(cleared),t={};for(const n in cleared.t){const a=cleared.t[n],k=without(a,without(a,done[n]||[]));if(k.length)t[n]=k}cleared={t,r:cleared.r.filter(id=>combos.some(c=>c.id===id))};if(JSON.stringify(cleared)!==was)keepCleared()};
+const clearButtons=()=>{const any=Object.keys(done).some(lit)||litRuns().length>0,gone=cleared.r.length>0||Object.keys(cleared.t).length>0;$('clear').hidden=!any&&!gone;$('clear').textContent=any?'Clear highlights':'Show highlights';$('unclear').hidden=!gone};
+const clearMarks=()=>{cleared={t:clean(done),r:combos.map(c=>c.id)};keepCleared();fresh();say('Highlights cleared. Your logged days and totals are still in My trails.')},showMarks=()=>{cleared={t:{},r:[]};keepCleared();fresh();say('Highlights are back on the map.')};
+const fresh=()=>{prune();clearButtons();lay();menu();count();if(!$('list').hidden)rows();if(sel)shown(sel)?choose(sel):choose(null);if(making)trace();draw()};
 const runs=(n,x)=>(done[n]||[]).filter(y=>y===x).length;
 const log=(n,x,by)=>{const a=done[n]||[];if(by>0)a.push(x);else{const i=a.indexOf(x);if(i>=0)a.splice(i,1)}if(a.length)done[n]=a.sort();else delete done[n];
  if(by>0){navigator.storage?.persist?.().catch(()=>{});if(season!=='all'&&season!==seasonOf(x)&&x===day())season=NOW}save();const keep=sel;fresh();if(keep&&!sel)say(n+(by>0?' is done.':' is back on your list.'))};
@@ -311,10 +320,10 @@ const count=()=>{$('count').textContent=`${LIST.filter(x=>doneIn(x.n)).length} o
 const seasons=()=>{const ys=new Set([NOW]);for(const k in done)done[k].forEach(x=>ys.add(seasonOf(x)));combos.forEach(c=>ys.add(seasonOf(c.d)));$('season').replaceChildren(...[...ys].sort((a,b)=>b-a).map(y=>new Option(`Season ${y}–${String(y+1).slice(2)}`,y)),new Option('All seasons','all'));$('season').value=season};
 $('season').onchange=e=>{season=e.target.value==='all'?'all':+e.target.value;fresh()};$('which').onchange=rows;
 let back=null;const sheet=id=>{for(const k of['list','about'])$(k).hidden=k!==id;if(id){back=document.activeElement;choose(null);$(id).querySelector('.x').focus({preventScroll:true});if(id==='list'){at_=day();view('day')}}else back?.focus({preventScroll:true})};
-$('mine').onclick=()=>sheet('list');$('about-open').onclick=()=>sheet('about');for(const b of document.querySelectorAll('.sheet .x'))b.onclick=()=>sheet(null);
+$('clear').onclick=()=>$('clear').textContent==='Clear highlights'?clearMarks():showMarks();$('unclear').onclick=showMarks;$('mine').onclick=()=>sheet('list');$('about-open').onclick=()=>sheet('about');for(const b of document.querySelectorAll('.sheet .x'))b.onclick=()=>sheet(null);
 $('copy').onclick=async()=>{const x=JSON.stringify({done,runs:combos});try{await navigator.clipboard.writeText(x);$('said').textContent='Copied.'}catch{$('paste').value=x;$('paste').select();$('said').textContent='Copy the text in the box.'}};
 $('restore').onclick=()=>{try{const all_=JSON.parse($('paste').value),d=all_.done||all_,more=runList(all_.runs).filter(c=>!combos.some(o=>o.id===c.id)),names=new Set(LIST.map(x=>x.n));let n=0;for(const k in d){if(!names.has(k)||!Array.isArray(d[k]))continue;const ok=d[k].filter(real);if(ok.length){const a=done[k]||[];for(const x of new Set(ok))for(let i=runs(k,x),m=ok.filter(y=>y===x).length;i<m;i++)a.push(x);done[k]=a.sort();n++}}if(!n&&!more.length)throw 0;combos.push(...more);save();fresh();$('paste').value='';$('said').textContent=`Added ${many(n,'trail')} and ${many(more.length,'combined run')}.`}catch{$('said').textContent='That doesn’t look like a copied list. Paste the whole text and try again.'}};
-addEventListener('storage',e=>{if(e.key===RKEY){try{combos=runList(JSON.parse(e.newValue||'[]'))}catch{}fresh()}if(e.key===KEY){try{done=clean(JSON.parse(e.newValue||'{}'))}catch{}fresh()}});
+addEventListener('storage',e=>{if(e.key===CKEY){cleared=readCleared(e.newValue);fresh()}if(e.key===RKEY){try{combos=runList(JSON.parse(e.newValue||'[]'))}catch{}fresh()}if(e.key===KEY){try{done=clean(JSON.parse(e.newValue||'{}'))}catch{}fresh()}});
 
 // build a run from trails, or parts of them
 let making=null;const legText=l=>{const t=BYID.get(l.n),w=l.a<.02&&l.b>.98;return(t?.n||'Connector')+(w?'':` (${Math.max(1,Math.round((l.b-l.a)*100))}%)`)};
@@ -342,7 +351,7 @@ const panel=()=>{const ls=making.legs;$('make-hint').textContent=ls.length?ls.le
 const build=(d,ts=[],edit=null)=>{sheet(null);choose(null);making={d,legs:edit?edit.legs.map(l=>({...l,p:l.p||0,fixed:true,set:1})):[],id:edit?.id,open:-1};$('make').hidden=false;for(const t of ts)addLeg(t);if(ts.length===1)making.open=0;panel()};
 const stop=()=>{making=null;$('make').hidden=true;trace()};
 $('make-open').onclick=()=>build(at_);$('make-x').onclick=stop;
-$('make-save').onclick=()=>{const o=tally(),cut=x=>Math.round(x*1e4)/1e4,c={id:making.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:making.d,legs:making.legs.map(l=>({n:l.n,p:l.p,a:cut(l.a),b:cut(l.b),k:l.k?1:0})),ft:Math.round(o.ft),mi:Math.round(o.mi*1000)/1000},i=combos.findIndex(x=>x.id===c.id);i<0?combos.push(c):combos[i]=c;navigator.storage?.persist?.().catch(()=>{});const d=making.d;stop();if(save())say(`Run saved: ${feet(c.ft)} ft, ${miles(c.mi)} miles.`);if(season!=='all'&&season!==seasonOf(d)&&d===day())season=NOW;fresh()};
+$('make-save').onclick=()=>{const o=tally(),cut=x=>Math.round(x*1e4)/1e4,c={id:making.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:making.d,legs:making.legs.map(l=>({n:l.n,p:l.p,a:cut(l.a),b:cut(l.b),k:l.k?1:0})),ft:Math.round(o.ft),mi:Math.round(o.mi*1000)/1000},i=combos.findIndex(x=>x.id===c.id);i<0?combos.push(c):combos[i]=c;cleared.r=cleared.r.filter(id=>id!==c.id);keepCleared();navigator.storage?.persist?.().catch(()=>{});const d=making.d;stop();if(save())say(`Run saved: ${feet(c.ft)} ft, ${miles(c.mi)} miles.`);if(season!=='all'&&season!==seasonOf(d)&&d===day())season=NOW;fresh()};
 const showRuns=x=>{const mine=combos.filter(c=>c.d===x);$('day-runs').replaceChildren(...mine.map(c=>{const r=document.createElement('div'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');r.className='combo';b.textContent=c.legs.map(legText).join(' to ');s.textContent=`${feet(c.ft)} ft, ${miles(c.mi)} miles`;d.append(b,s);r.append(d);const known=c.legs.every(l=>BYID.has(l.n)&&paths(BYID.get(l.n))[l.p||0]);for(const[k,f]of[...(known?[['Edit',()=>build(c.d,[],c)]]:[]),['Delete',()=>{combos=combos.filter(o=>o!==c);save();fresh();say('Run deleted.')}]]){const e=document.createElement('button');e.textContent=k;e.setAttribute('aria-label',`${k} run: ${b.textContent}`);e.onclick=f;r.append(e)}return r}))};
 
 // today's open and groomed trails
@@ -388,7 +397,7 @@ const theme=()=>{const f=document.documentElement.dataset.theme,dark=f?f==='dark
 new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
 let first=true;const fit=()=>{vw=stage.clientWidth;vh=stage.clientHeight;if(!vw||!vh)return;cam.aspect=vw/vh;cam.updateProjectionMatrix();gl.setSize(vw,vh);for(const m of mats)m.resolution.set(vw,vh);if(first){first=false;go(...VIEWS.front,0)}draw()};
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();theme();
-document.fonts?.ready.then(draw);count();check();
+document.fonts?.ready.then(draw);clearButtons();count();check();
 if(!framed&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone)$('install').hidden=false;
 };
 // offline copy, on its own site only
