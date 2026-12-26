@@ -1,13 +1,21 @@
 {
- "checked": "2026-12-25T15:19:18Z",
- "report": "Friday, Dec. 25, 2026",
+ "checked": "2026-12-26T15:06:24Z",
+ "report": "Saturday, Dec. 26, 2026",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
    "open": true,
    "groomed": true
   },
+  "Bad Rock": {
+   "open": false,
+   "groomed": true
+  },
   "Bench Runs": {
+   "open": true,
+   "groomed": true
+  },
+  "Big Ravine": {
    "open": true,
    "groomed": true
   },
@@ -19,7 +27,15 @@
    "open": true,
    "groomed": true
   },
+  "Inspiration": {
+   "open": true,
+   "groomed": true
+  },
   "Over the Hill Gang": {
+   "open": true,
+   "groomed": true
+  },
+  "Russ's Street": {
    "open": true,
    "groomed": true
   },
@@ -31,15 +47,7 @@
    "open": true,
    "groomed": false
   },
-  "Bad Rock": {
-   "open": false,
-   "groomed": false
-  },
   "Big Face": {
-   "open": true,
-   "groomed": false
-  },
-  "Big Ravine": {
    "open": true,
    "groomed": false
   },
@@ -91,10 +99,6 @@
    "open": true,
    "groomed": false
   },
-  "Inspiration": {
-   "open": true,
-   "groomed": false
-  },
   "Larch": {
    "open": true,
    "groomed": false
@@ -104,7 +108,7 @@
    "groomed": false
   },
   "Middle Fork": {
-   "open": false,
+   "open": true,
    "groomed": false
   },
   "Movie Land": {
@@ -127,10 +131,6 @@
    "open": true,
    "groomed": false
   },
-  "Russ's Street": {
-   "open": true,
-   "groomed": false
-  },
   "Schmidt's Chute": {
    "open": true,
    "groomed": false
@@ -147,11 +147,27 @@
    "open": true,
    "groomed": true
   },
+  "Hibernation": {
+   "open": true,
+   "groomed": true
+  },
   "Home Again": {
    "open": true,
    "groomed": true
   },
+  "Interstate": {
+   "open": true,
+   "groomed": true
+  },
   "Mully's": {
+   "open": true,
+   "groomed": true
+  },
+  "Nice Day": {
+   "open": true,
+   "groomed": true
+  },
+  "Ranger Trail": {
    "open": true,
    "groomed": true
   },
@@ -163,22 +179,6 @@
    "open": true,
    "groomed": false
   },
-  "Hibernation": {
-   "open": true,
-   "groomed": false
-  },
-  "Interstate": {
-   "open": true,
-   "groomed": false
-  },
-  "Nice Day": {
-   "open": true,
-   "groomed": false
-  },
-  "Ranger Trail": {
-   "open": true,
-   "groomed": false
-  },
   "Sandi's": {
    "open": true,
    "groomed": false
@@ -187,25 +187,29 @@
    "open": true,
    "groomed": false
   },
-  "Alpinglow Alley": {
-   "open": false,
-   "groomed": false
-  },
   "Central Avenue": {
    "open": true,
-   "groomed": false
+   "groomed": true
   },
   "Hailey's": {
    "open": true,
-   "groomed": false
+   "groomed": true
   },
   "Hope Slope": {
    "open": true,
-   "groomed": false
+   "groomed": true
   },
   "Ski Way": {
    "open": true,
+   "groomed": true
+  },
+  "Alpinglow Alley": {
+   "open": true,
    "groomed": false
+  },
+  "Expressway": {
+   "open": true,
+   "groomed": true
   },
   "Hogan's": {
    "open": true,
@@ -214,10 +218,6 @@
   "Hogan's East": {
    "open": true,
    "groomed": true
-  },
-  "Expressway": {
-   "open": true,
-   "groomed": false
   },
   "Friends of Langley": {
    "open": true,
@@ -284,14 +284,22 @@
    "groomed": true
   },
   "Huckleberry Patch": {
-   "open": false,
+   "open": true,
    "groomed": true
   },
   "Caribou": {
    "open": true,
    "groomed": true
   },
+  "Goat Haunt": {
+   "open": true,
+   "groomed": true
+  },
   "Gray Wolf": {
+   "open": true,
+   "groomed": true
+  },
+  "Silvertip": {
    "open": true,
    "groomed": true
   },
@@ -311,10 +319,6 @@
    "open": false,
    "groomed": false
   },
-  "Goat Haunt": {
-   "open": true,
-   "groomed": false
-  },
   "Hollywood": {
    "open": true,
    "groomed": false
@@ -324,10 +328,6 @@
    "groomed": false
   },
   "Marmot": {
-   "open": true,
-   "groomed": false
-  },
-  "Silvertip": {
    "open": true,
    "groomed": false
   },
@@ -399,6 +399,10 @@
    "open": true,
    "groomed": true
   },
+  "One Grand Parade": {
+   "open": true,
+   "groomed": true
+  },
   "Big Creek": {
    "open": true,
    "groomed": false
@@ -408,10 +412,6 @@
    "groomed": false
   },
   "North Fork": {
-   "open": true,
-   "groomed": false
-  },
-  "One Grand Parade": {
    "open": true,
    "groomed": false
   },
@@ -435,11 +435,11 @@
    "open": true,
    "groomed": true
   },
-  "Whiskey Spring": {
-   "open": true,
-   "groomed": true
-  },
   "Stumptown": {
+   "open": true,
+   "groomed": false
+  },
+  "Whiskey Spring": {
    "open": true,
    "groomed": false
   },
