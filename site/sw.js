@@ -1,7 +1,7 @@
 // Keeps a copy of the map on the device. VERSION is filled in when the site is deployed.
 const VERSION = 'dev';
 const CACHE = 'whitefish-' + VERSION, LIVE = 'whitefish-status';
-const FILES = ['./', 'data.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const FILES = ['./', 'data.js', 'route.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'vendor/three.min.js', 'vendor/OrbitControls.js', 'vendor/LineSegmentsGeometry.js', 'vendor/LineMaterial.js', 'vendor/LineSegments2.js',
   'vendor/overpass-latin-500-normal.woff2', 'vendor/overpass-latin-700-normal.woff2', 'vendor/overpass-latin-900-normal.woff2'];
 

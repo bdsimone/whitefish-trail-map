@@ -4,6 +4,7 @@ An unofficial, interactive 3D ski trail map of Whitefish Mountain, Montana, with
 It is a plain web page: no accounts, no tracking, and it works offline once opened.
 
 - `site/` is the whole website. `data.js` holds the trails, lifts and terrain, and `status.json` holds the open and groomed trails.
+- `site/route.js` works out directions: the fastest or easiest way between two points on trails and lifts. It builds its network from `data.js`, so a new trail is picked up by itself.
 - `scripts/update_status.py` reads the resort's snow report once a day. `.github/workflows/site.yml` runs it and publishes the site.
 - When the resort lists a trail the map doesn't know, the workflow opens an issue. Draw the trail in `site/data.js`, then add its name to `scripts/known_trails.json`.
 
