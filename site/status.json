@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-26T15:06:24Z",
- "report": "Saturday, Dec. 26, 2026",
+ "checked": "2026-12-27T15:07:32Z",
+ "report": "Sunday, Dec. 27, 2026",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
@@ -147,10 +147,6 @@
    "open": true,
    "groomed": true
   },
-  "Hibernation": {
-   "open": true,
-   "groomed": true
-  },
   "Home Again": {
    "open": true,
    "groomed": true
@@ -176,6 +172,10 @@
    "groomed": true
   },
   "Heaven": {
+   "open": true,
+   "groomed": false
+  },
+  "Hibernation": {
    "open": true,
    "groomed": false
   },
@@ -239,6 +239,10 @@
    "open": true,
    "groomed": true
   },
+  "Moose": {
+   "open": true,
+   "groomed": true
+  },
   "Don's Descent": {
    "open": true,
    "groomed": false
@@ -260,10 +264,6 @@
    "groomed": false
   },
   "Lee's Way": {
-   "open": true,
-   "groomed": false
-  },
-  "Moose": {
    "open": true,
    "groomed": false
   },
@@ -299,10 +299,6 @@
    "open": true,
    "groomed": true
   },
-  "Silvertip": {
-   "open": true,
-   "groomed": true
-  },
   "Whitetail": {
    "open": true,
    "groomed": true
@@ -328,6 +324,10 @@
    "groomed": false
   },
   "Marmot": {
+   "open": true,
+   "groomed": false
+  },
+  "Silvertip": {
    "open": true,
    "groomed": false
   },
