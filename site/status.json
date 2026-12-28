@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-27T15:07:32Z",
- "report": "Sunday, Dec. 27, 2026",
+ "checked": "2026-12-28T15:21:35Z",
+ "report": "Monday, Dec. 28, 2026",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
@@ -8,7 +8,7 @@
    "groomed": true
   },
   "Bad Rock": {
-   "open": false,
+   "open": true,
    "groomed": true
   },
   "Bench Runs": {
@@ -23,15 +23,15 @@
    "open": true,
    "groomed": true
   },
-  "Easy Out": {
-   "open": true,
-   "groomed": true
-  },
   "Inspiration": {
    "open": true,
    "groomed": true
   },
   "Over the Hill Gang": {
+   "open": true,
+   "groomed": true
+  },
+  "Ptarmigan Bowl": {
    "open": true,
    "groomed": true
   },
@@ -64,6 +64,10 @@
    "groomed": false
   },
   "Chute": {
+   "open": true,
+   "groomed": false
+  },
+  "Easy Out": {
    "open": true,
    "groomed": false
   },
@@ -127,10 +131,6 @@
    "open": true,
    "groomed": false
   },
-  "Ptarmigan Bowl": {
-   "open": true,
-   "groomed": false
-  },
   "Schmidt's Chute": {
    "open": true,
    "groomed": false
@@ -144,6 +144,10 @@
    "groomed": true
   },
   "Hellroaring": {
+   "open": true,
+   "groomed": true
+  },
+  "Hibernation": {
    "open": true,
    "groomed": true
   },
@@ -172,10 +176,6 @@
    "groomed": true
   },
   "Heaven": {
-   "open": true,
-   "groomed": false
-  },
-  "Hibernation": {
    "open": true,
    "groomed": false
   },
@@ -239,10 +239,6 @@
    "open": true,
    "groomed": true
   },
-  "Moose": {
-   "open": true,
-   "groomed": true
-  },
   "Don's Descent": {
    "open": true,
    "groomed": false
@@ -264,6 +260,10 @@
    "groomed": false
   },
   "Lee's Way": {
+   "open": true,
+   "groomed": false
+  },
+  "Moose": {
    "open": true,
    "groomed": false
   },
@@ -299,6 +299,10 @@
    "open": true,
    "groomed": true
   },
+  "Silvertip": {
+   "open": true,
+   "groomed": true
+  },
   "Whitetail": {
    "open": true,
    "groomed": true
@@ -324,10 +328,6 @@
    "groomed": false
   },
   "Marmot": {
-   "open": true,
-   "groomed": false
-  },
-  "Silvertip": {
    "open": true,
    "groomed": false
   },
@@ -403,6 +403,10 @@
    "open": true,
    "groomed": true
   },
+  "Ridge Run": {
+   "open": true,
+   "groomed": true
+  },
   "Big Creek": {
    "open": true,
    "groomed": false
@@ -416,10 +420,6 @@
    "groomed": false
   },
   "Outside Road": {
-   "open": true,
-   "groomed": false
-  },
-  "Ridge Run": {
    "open": true,
    "groomed": false
   },
