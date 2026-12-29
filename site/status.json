@@ -1,13 +1,9 @@
 {
- "checked": "2026-12-28T15:21:35Z",
- "report": "Monday, Dec. 28, 2026",
+ "checked": "2026-12-29T15:26:44Z",
+ "report": "Tuesday, Dec. 29, 2026",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
-   "open": true,
-   "groomed": true
-  },
-  "Bad Rock": {
    "open": true,
    "groomed": true
   },
@@ -23,15 +19,19 @@
    "open": true,
    "groomed": true
   },
+  "Easy Out": {
+   "open": true,
+   "groomed": true
+  },
   "Inspiration": {
    "open": true,
    "groomed": true
   },
-  "Over the Hill Gang": {
+  "No Name": {
    "open": true,
    "groomed": true
   },
-  "Ptarmigan Bowl": {
+  "Over the Hill Gang": {
    "open": true,
    "groomed": true
   },
@@ -44,6 +44,10 @@
    "groomed": true
   },
   "Bad Medicine": {
+   "open": true,
+   "groomed": false
+  },
+  "Bad Rock": {
    "open": true,
    "groomed": false
   },
@@ -64,10 +68,6 @@
    "groomed": false
   },
   "Chute": {
-   "open": true,
-   "groomed": false
-  },
-  "Easy Out": {
    "open": true,
    "groomed": false
   },
@@ -119,15 +119,15 @@
    "open": true,
    "groomed": false
   },
-  "No Name": {
-   "open": true,
-   "groomed": false
-  },
   "North Bowl Face": {
    "open": true,
    "groomed": false
   },
   "Powder Bowl": {
+   "open": true,
+   "groomed": false
+  },
+  "Ptarmigan Bowl": {
    "open": true,
    "groomed": false
   },
@@ -187,10 +187,6 @@
    "open": true,
    "groomed": false
   },
-  "Central Avenue": {
-   "open": true,
-   "groomed": true
-  },
   "Hailey's": {
    "open": true,
    "groomed": true
@@ -204,6 +200,10 @@
    "groomed": true
   },
   "Alpinglow Alley": {
+   "open": true,
+   "groomed": false
+  },
+  "Central Avenue": {
    "open": true,
    "groomed": false
   },
@@ -339,10 +339,6 @@
    "open": true,
    "groomed": true
   },
-  "Lacy Lane": {
-   "open": true,
-   "groomed": true
-  },
   "Chet's Stache": {
    "open": true,
    "groomed": false
@@ -352,6 +348,10 @@
    "groomed": false
   },
   "Gray's Golf Course": {
+   "open": true,
+   "groomed": false
+  },
+  "Lacy Lane": {
    "open": true,
    "groomed": false
   },
@@ -389,9 +389,13 @@
   },
   "Lower Inspiration": {
    "open": true,
-   "groomed": true
+   "groomed": false
   },
   "Under Easy": {
+   "open": true,
+   "groomed": false
+  },
+  "Big Creek": {
    "open": true,
    "groomed": true
   },
@@ -406,10 +410,6 @@
   "Ridge Run": {
    "open": true,
    "groomed": true
-  },
-  "Big Creek": {
-   "open": true,
-   "groomed": false
   },
   "Hidden Meadow": {
    "open": true,
@@ -435,11 +435,11 @@
    "open": true,
    "groomed": true
   },
-  "Stumptown": {
-   "open": true,
-   "groomed": false
-  },
   "Whiskey Spring": {
+   "open": true,
+   "groomed": true
+  },
+  "Stumptown": {
    "open": true,
    "groomed": false
   },
@@ -452,6 +452,10 @@
    "groomed": true
   },
   "Depot Terrain Park": {
+   "open": true,
+   "groomed": true
+  },
+  "Lower Central Avenue": {
    "open": true,
    "groomed": true
   },
@@ -468,10 +472,6 @@
    "groomed": false
   },
   "Goat Haunt SB Course": {
-   "open": false,
-   "groomed": false
-  },
-  "Lower Central Avenue": {
    "open": false,
    "groomed": false
   }
