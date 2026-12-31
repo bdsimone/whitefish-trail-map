@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-30T15:23:29Z",
- "report": "Wednesday, Dec. 30, 2026",
+ "checked": "2026-12-31T15:23:23Z",
+ "report": "Thursday, Dec. 31, 2026",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
@@ -15,15 +15,15 @@
    "open": true,
    "groomed": true
   },
+  "Corkscrew": {
+   "open": true,
+   "groomed": true
+  },
   "Easy Out": {
    "open": true,
    "groomed": true
   },
   "Inspiration": {
-   "open": true,
-   "groomed": true
-  },
-  "Over the Hill Gang": {
    "open": true,
    "groomed": true
   },
@@ -60,10 +60,6 @@
    "groomed": false
   },
   "Chute": {
-   "open": true,
-   "groomed": false
-  },
-  "Corkscrew": {
    "open": true,
    "groomed": false
   },
@@ -120,6 +116,10 @@
    "groomed": false
   },
   "North Bowl Face": {
+   "open": true,
+   "groomed": false
+  },
+  "Over the Hill Gang": {
    "open": true,
    "groomed": false
   },
@@ -211,15 +211,15 @@
    "open": true,
    "groomed": true
   },
-  "Hogan's": {
-   "open": true,
-   "groomed": true
-  },
   "Hogan's East": {
    "open": true,
    "groomed": true
   },
   "Friends of Langley": {
+   "open": true,
+   "groomed": false
+  },
+  "Hogan's": {
    "open": true,
    "groomed": false
   },
@@ -316,7 +316,7 @@
    "groomed": false
   },
   "George's Gorge": {
-   "open": false,
+   "open": true,
    "groomed": false
   },
   "Hollywood": {
@@ -331,6 +331,10 @@
    "open": true,
    "groomed": false
   },
+  "Glory Hole": {
+   "open": true,
+   "groomed": true
+  },
   "Hell Fire": {
    "open": true,
    "groomed": true
@@ -344,10 +348,6 @@
    "groomed": false
   },
   "Connie's Coulee": {
-   "open": true,
-   "groomed": false
-  },
-  "Glory Hole": {
    "open": true,
    "groomed": false
   },
@@ -397,29 +397,29 @@
   },
   "Big Creek": {
    "open": true,
-   "groomed": true
-  },
-  "Inside Road": {
-   "open": true,
-   "groomed": true
-  },
-  "North Fork": {
-   "open": true,
-   "groomed": true
-  },
-  "Outside Road": {
-   "open": true,
-   "groomed": true
-  },
-  "Ridge Run": {
-   "open": true,
-   "groomed": true
+   "groomed": false
   },
   "Hidden Meadow": {
    "open": true,
    "groomed": false
   },
+  "Inside Road": {
+   "open": true,
+   "groomed": false
+  },
+  "North Fork": {
+   "open": true,
+   "groomed": false
+  },
   "One Grand Parade": {
+   "open": true,
+   "groomed": false
+  },
+  "Outside Road": {
+   "open": true,
+   "groomed": false
+  },
+  "Ridge Run": {
    "open": true,
    "groomed": false
   },
@@ -435,11 +435,11 @@
    "open": true,
    "groomed": true
   },
-  "Whiskey Spring": {
-   "open": true,
-   "groomed": true
-  },
   "Stumptown": {
+   "open": true,
+   "groomed": false
+  },
+  "Whiskey Spring": {
    "open": true,
    "groomed": false
   },
@@ -490,7 +490,7 @@
   "Bigfoot T-Bar 2": true,
   "Big Easy Carpet": true,
   "2 Easy Carpet": true,
-  "Terrain Parks": false
+  "Terrain Parks": null
  },
  "new": []
 }
