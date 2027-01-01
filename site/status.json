@@ -1,6 +1,6 @@
 {
- "checked": "2026-12-31T15:23:23Z",
- "report": "Thursday, Dec. 31, 2026",
+ "checked": "2027-01-01T15:25:38Z",
+ "report": "Friday, Jan. 1, 2027",
  "source": "https://skiwhitefish.com/snowreport/",
  "trails": {
   "1000 Turns": {
@@ -187,6 +187,10 @@
    "open": true,
    "groomed": false
   },
+  "Central Avenue": {
+   "open": true,
+   "groomed": true
+  },
   "Hailey's": {
    "open": true,
    "groomed": true
@@ -203,11 +207,11 @@
    "open": true,
    "groomed": false
   },
-  "Central Avenue": {
-   "open": true,
-   "groomed": false
-  },
   "Expressway": {
+   "open": true,
+   "groomed": true
+  },
+  "Hogan's": {
    "open": true,
    "groomed": true
   },
@@ -216,10 +220,6 @@
    "groomed": true
   },
   "Friends of Langley": {
-   "open": true,
-   "groomed": false
-  },
-  "Hogan's": {
    "open": true,
    "groomed": false
   },
@@ -397,21 +397,21 @@
   },
   "Big Creek": {
    "open": true,
-   "groomed": false
+   "groomed": true
+  },
+  "Inside Road": {
+   "open": true,
+   "groomed": true
+  },
+  "One Grand Parade": {
+   "open": true,
+   "groomed": true
   },
   "Hidden Meadow": {
    "open": true,
    "groomed": false
   },
-  "Inside Road": {
-   "open": true,
-   "groomed": false
-  },
   "North Fork": {
-   "open": true,
-   "groomed": false
-  },
-  "One Grand Parade": {
    "open": true,
    "groomed": false
   },
@@ -435,11 +435,11 @@
    "open": true,
    "groomed": true
   },
-  "Stumptown": {
-   "open": true,
-   "groomed": false
-  },
   "Whiskey Spring": {
+   "open": true,
+   "groomed": true
+  },
+  "Stumptown": {
    "open": true,
    "groomed": false
   },
